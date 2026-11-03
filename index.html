@@ -387,6 +387,14 @@ body.nos{overflow-y:hidden}
 .card2{align-items:start}
 #mechs .idea.sel::after{content:"Elegida"}
 .eco{max-height:430px}
+.zn b{font-size:clamp(15px,1.8vw,20px);overflow-wrap:anywhere}
+.zones{gap:8px}
+.zn{padding:8px 9px}.zn b{font-size:clamp(14px,1.45vw,18px);overflow-wrap:normal;word-break:normal}.zn span{font-size:12px}
+.zn b{font-size:13px!important}.zn span{font-size:11.5px!important}
+.zones{grid-template-columns:1fr!important;gap:6px}
+.zn{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 12px}
+.zn b{display:inline!important;font-size:15px!important;white-space:nowrap}
+.zn span{font-size:13px!important;white-space:nowrap}
 </style></head><body>
 <header class="hud"><div class="hud-in">
   <div class="brand"><b>Sala de guerra creativa</b><span>Pensamiento Disruptivo, G5</span></div>
@@ -821,7 +829,7 @@ function isPop(e){return e.classList.contains('pop')}
 function openPop(){return $('.pop.in')}
 function slidesOf(i){return scenes[i]._steps.filter(function(e){return !isPop(e)})}
 function curSlide(){return scenes[S.cur]._steps[S.sl[S.cur]]}
-function fb(el,ok,html){el.className='fb show '+(ok?'ok':'bad');el.innerHTML='<strong>'+(ok?'Correcto. ':'Todavía no. ')+'</strong>'+html}
+function fb(el,ok,html){el.className='fb show '+(ok?'ok':'bad');el.innerHTML='<strong>'+(ok?'Correcto. ':'Todavía no. ')+'</strong>'+html;fitSoon()}
 
 /* ---------- reloj ---------- */
 function mmss(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
@@ -1249,14 +1257,14 @@ function evalPort(ids){
 
 /* ================= CAPÍTULO 6 ================= */
 (function(){
-  var USO=[14,26,34,41],AHO=[20,41,55,62],svg=$('#pchart'),X=function(w){return 70+(w-1)*150},Y=function(v){return 240-v*2.1},run=$('#runP'),gate=$('#s6a'),f=$('#pFb'),done=false;
+  var USO=[14,26,34,41],AHO=[20,41,55,62],svg=$('#pchart'),X=function(w){return 70+(w-1)*150},Y=function(v){return 245-v*1.9},run=$('#runP'),gate=$('#s6a'),f=$('#pFb'),done=false;
   function rule(v){var t=S.thr,p=Math.max(5,Math.round(t/2/5)*5);return v>=t?'perseverar':(v>=p?'pivotar':'parar')}
   window.__rule=rule;
   function draw(k){
     var h='';[0,25,50,75,100].forEach(function(v){h+='<line class="ax" x1="56" x2="540" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="48" y="'+(Y(v)+4)+'" text-anchor="end">'+v+' %</text>'});
     [1,2,3,4].forEach(function(w){h+='<text x="'+X(w)+'" y="262" text-anchor="middle">Semana '+w+'</text>'});
-    h+='<line class="thr" x1="56" x2="540" y1="'+Y(S.thr)+'" y2="'+Y(S.thr)+'"/><text x="540" y="'+(Y(S.thr)-6)+'" text-anchor="end">Umbral para perseverar: '+S.thr+' %</text>';
-    function line(a,cls,name){var pts=[];for(var i=0;i<k;i++)pts.push(X(i+1)+','+Y(a[i]));if(k>1)h+='<polyline class="'+cls+'" points="'+pts.join(' ')+'"/>';for(i=0;i<k;i++)h+='<circle class="mk" cx="'+X(i+1)+'" cy="'+Y(a[i])+'" r="6"/>';if(k)h+='<text x="'+(X(k)+10)+'" y="'+(Y(a[k-1])+4)+'">'+a[k-1]+' %</text>'}
+    h+='<line class="thr" x1="56" x2="540" y1="'+Y(S.thr)+'" y2="'+Y(S.thr)+'"/><text x="62" y="'+(Y(S.thr)-6)+'" text-anchor="start">Umbral para perseverar: '+S.thr+' %</text>';
+    function line(a,cls,name){var pts=[];for(var i=0;i<k;i++)pts.push(X(i+1)+','+Y(a[i]));if(k>1)h+='<polyline class="'+cls+'" points="'+pts.join(' ')+'"/>';for(i=0;i<k;i++)h+='<circle class="mk" cx="'+X(i+1)+'" cy="'+Y(a[i])+'" r="6"/>';if(k)h+='<text x="'+X(k)+'" y="'+(Y(a[k-1])-12)+'" text-anchor="middle" style="font-weight:800;fill:#101A2E">'+a[k-1]+' %</text>'}
     line(AHO,'la');line(USO,'lb');
     h+='<text x="62" y="20" style="fill:#1B48C4">Azul: tiendas que repiten por su cuenta</text><text x="62" y="36" style="fill:#C42F1E">Rojo: reducción del tiempo de confirmación</text>';
     svg.innerHTML=h}
@@ -1269,7 +1277,7 @@ function evalPort(ids){
   function play(instant){
     run.disabled=true;var k=0;
     (function step(){k++;draw(k);if(k<4){setTimeout(step,instant||reduce?0:750)}else{
-      done=true;zones(USO[3]);var r=rule(USO[3]);
+      done=true;zones(USO[3]);fitSoon();var r=rule(USO[3]);
       fb(f,true,'Semana 4: <b>'+USO[3]+' %</b> de las tiendas repite por su cuenta y el tiempo de confirmación bajó <b>'+AHO[3]+' %</b>. Con el criterio que ustedes fijaron, el resultado cae en la zona de <b>'+r+'</b>.');
       markDone(gate)}})();}
   run.addEventListener('click',function(){play(false)});
