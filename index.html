@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>G5 Desarrollo de soluciones creativas para maximizar el impacto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>:root{
+  --ink:#101A2E;--ink2:#1C2B4A;--paper:#EDF0F4;--card:#FFFFFF;--line:#C3CCDA;
+  --mute:#46556F;--dim:#6B7893;
+  --sun:#FFD23F;--sun2:#FFF0A8;--coral:#FF5A47;--coralT:#C42F1E;
+  --mint:#14B886;--mintT:#08704F;--sky:#2F6BFF;--skyT:#1B48C4;--pink:#FF8FB1;
+  --f:'Bricolage Grotesque','Avenir Next','Segoe UI',system-ui,-apple-system,sans-serif;
+  --hand:'Caveat','Segoe Print','Bradley Hand','Comic Sans MS',cursive;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:400 16px/1.55 var(--f);color:var(--ink);background-color:var(--paper);
+  background-image:linear-gradient(rgba(16,26,46,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(16,26,46,.055) 1px,transparent 1px);
+  background-size:32px 32px;min-height:100vh;overflow-x:hidden;font-variant-numeric:tabular-nums}
+body.modal{overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+h1,h2,h3,h4{font-family:var(--f);margin:0;line-height:1.08;text-wrap:balance;letter-spacing:-.02em}
+h2{font-size:clamp(30px,5vw,56px);font-weight:800}
+h3{font-size:clamp(18px,2.3vw,25px);font-weight:700}
+h4{font-size:15px;font-weight:700;letter-spacing:-.01em}
+p{margin:0}
+b,strong{font-weight:700}
+.muted{color:var(--mute)}
+.small{font-size:13px;color:var(--mute)}
+.hand{font-family:var(--hand);font-weight:700}
+
+/* ---------- HUD ---------- */
+.hud{position:sticky;top:0;z-index:30;background:var(--ink);color:#fff}
+.hud-in{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding:9px max(16px,env(safe-area-inset-right)) 9px max(16px,env(safe-area-inset-left));max-width:1260px;margin:0 auto}
+.brand{display:flex;flex-direction:column;line-height:1.15}
+.brand b{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.brand span{font-size:11.5px;color:#9FB0CF}
+.pills{display:flex;gap:5px;align-items:center;flex:1;min-width:0;flex-wrap:wrap}
+.pill{display:flex;align-items:center;gap:7px;border:1.5px solid #34466C;background:transparent;border-radius:8px;padding:3px 8px;color:#9FB0CF;font:700 12px var(--f);min-height:26px}
+.pill span{display:none}
+.pill.vis{color:#fff;border-color:#5C74A6}
+.pill.on{background:var(--sun);color:var(--ink);border-color:var(--sun)}
+.pill.on span{display:inline;font-weight:700}
+.hud-r{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}
+.clock{display:flex;align-items:center;gap:8px;border:1.5px solid #34466C;border-radius:8px;padding:3px 6px 3px 10px;background:#0A1222}
+.clock b{font:800 21px var(--f);color:var(--sun);min-width:4.2ch;text-align:right;letter-spacing:0}
+.clock em{font-style:normal;font-size:11.5px;color:#9FB0CF;white-space:nowrap}
+.clock em.late{color:#FF9A8D}.clock em.ok{color:#6FE3BB}
+.clock button{border:0;background:#1C2B4A;color:#fff;width:26px;height:26px;border-radius:6px;font-size:12px;line-height:1}
+.chip{border:1.5px solid #34466C;background:transparent;border-radius:8px;padding:4px 10px;font:600 12.5px var(--f);color:#fff;display:flex;gap:6px;align-items:center;min-height:32px}
+.chip b{color:var(--sun)}
+.chip:hover{border-color:var(--sun)}
+
+/* ---------- Stage ---------- */
+.stage{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-right)) 96px max(16px,env(safe-area-inset-left))}
+.scene{display:none}
+.scene.active{display:block}
+.scene [data-step]{display:none}
+.scene [data-step].in{display:block;animation:fadeIn .45s both}
+@keyframes fadeIn{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+.slide>*+*{margin-top:18px}
+.kicker{font:700 14px var(--f);color:var(--skyT)}
+.beat p{font-size:clamp(17px,2vw,21px);line-height:1.55;max-width:60ch}
+.beat p+p{margin-top:10px;color:var(--mute)}
+.beat b{background:linear-gradient(transparent 58%,var(--sun) 58%,var(--sun) 92%,transparent 92%)}
+.head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.head h3{font-size:clamp(22px,3vw,34px);font-weight:800}
+
+/* panels, cards */
+.panel{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:clamp(14px,2.2vw,22px)}
+.panel>*+*{margin-top:14px}
+.panel.soft{border:1.5px solid var(--line)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.g3,.g4,.split{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.g2,.g3,.g4,.split{grid-template-columns:1fr}}
+
+/* notas adhesivas */
+.note{position:relative;background:var(--sun);color:#2A2000;padding:16px 16px 14px;border-radius:2px;box-shadow:0 10px 18px -8px rgba(16,26,46,.45),0 1px 0 rgba(16,26,46,.15);font-family:var(--hand);font-weight:700;font-size:21px;line-height:1.15;transform:rotate(var(--r,-1.2deg))}
+.note::before{content:"";position:absolute;top:-9px;left:50%;width:54px;height:17px;margin-left:-27px;background:rgba(255,255,255,.55);border:1px solid rgba(16,26,46,.08);transform:rotate(-2deg)}
+.note small{display:block;font:600 12.5px var(--f);color:rgba(42,32,0,.72);margin-top:8px}
+.note.pink{background:var(--pink);color:#3A0A1F}.note.mint{background:#8DEBC8;color:#06382A}.note.sky{background:#9CC2FF;color:#0B2255}.note.white{background:#fff}
+.note.pink small{color:rgba(58,10,31,.7)}.note.mint small{color:rgba(6,56,42,.7)}.note.sky small{color:rgba(11,34,85,.7)}
+
+.concept{background:var(--ink);color:#fff;border-radius:10px;padding:clamp(16px,2.4vw,24px);position:relative}
+.concept>*+*{margin-top:12px}
+.concept .tag{display:inline-block;background:var(--sun);color:var(--ink);font:800 12.5px var(--f);padding:3px 10px;border-radius:5px;letter-spacing:0}
+.concept h3{color:#fff}
+.concept p{color:#D6DEEE;max-width:66ch}
+.concept p b{color:var(--sun);background:none}
+
+/* botones */
+.btn{border:2px solid var(--ink);border-radius:8px;padding:9px 18px;font-weight:700;background:var(--sun);color:var(--ink);box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn:disabled{background:#DDE2EA;color:#7A869C;border-color:#9AA6BB;box-shadow:none;cursor:not-allowed}
+.btn.ghost{background:transparent;box-shadow:none;border-color:var(--ink)}
+.btn.sm{padding:5px 12px;font-size:13.5px;box-shadow:2px 2px 0 var(--ink)}
+.btn.dark{background:var(--ink);color:#fff}
+
+/* nav */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--ink);color:#fff;padding-bottom:env(safe-area-inset-bottom)}
+.nav-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
+.prog{flex:1;min-width:0;display:flex;align-items:center;gap:12px}
+.prog .pt{font:700 13px var(--f);color:#C9D5EE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42%}
+.dots{display:flex;gap:4px;flex:1;min-width:0}
+.dots i{height:6px;flex:1;max-width:26px;border-radius:3px;background:#34466C}
+.dots i.on{background:var(--sun)}
+.nav .btn{border-color:var(--sun);box-shadow:none}
+.nav .btn.ghost{border-color:#5C74A6;color:#fff}
+.nav .btn.pulse{animation:pulse 1.1s 2}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,210,63,.35)}}
+
+/* ---------- Title slide ---------- */
+.ts{min-height:min(58vh,520px);display:grid;align-content:center;gap:14px;position:relative}
+.ts .bignum{position:absolute;right:0;top:50%;translate:0 -52%;font:800 clamp(180px,34vw,420px)/.8 var(--f);color:transparent;-webkit-text-stroke:3px rgba(16,26,46,.16);pointer-events:none;letter-spacing:-.05em}
+.ts>*:not(.bignum){position:relative;max-width:min(640px,100%)}
+.ts .subt{font-size:clamp(18px,2.2vw,24px);color:var(--mute)}
+.ts .mission{margin-top:10px;display:flex;gap:14px;align-items:flex-start}
+.ts .mission .note{font-size:23px;max-width:440px}
+.ts .time{font:700 14px var(--f);background:var(--ink);color:var(--sun);border-radius:6px;padding:4px 10px;width:max-content}
+
+/* ---------- Cover ---------- */
+.cv{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px;align-items:center;min-height:min(70vh,600px)}
+.cv h1{font-size:clamp(54px,9.5vw,128px);font-weight:800;letter-spacing:-.045em;line-height:.9}
+.cv h1 .x{position:relative;display:inline-block;color:var(--dim)}
+.cv h1 .x::after{content:"";position:absolute;left:-2%;right:-2%;top:54%;height:.12em;background:var(--coral);border-radius:4px;transform:scaleX(0);transform-origin:left;animation:strike .6s .9s cubic-bezier(.7,0,.2,1) forwards;rotate:-3deg}
+@keyframes strike{to{transform:scaleX(1)}}
+.cv h1 .y{display:inline-block;background:var(--sun);padding:0 .14em;margin-left:-.06em;border-radius:6px;transform:rotate(-1.5deg);box-shadow:5px 5px 0 var(--ink);animation:pop .5s 1.35s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes pop{from{transform:rotate(-1.5deg) scale(.6);opacity:0}to{transform:rotate(-1.5deg) scale(1);opacity:1}}
+.cv .sub{font-size:clamp(17px,2vw,22px);color:var(--mute);margin-top:20px;max-width:34ch}
+.cv .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.cv .chips span{font:600 13px var(--f);border:1.5px solid var(--ink);padding:4px 11px;border-radius:99px;background:#fff}
+.author{margin-top:20px;padding-top:14px;border-top:2px solid var(--ink);display:grid;gap:1px;max-width:460px}
+.author b{font-size:17px}.author span{font-size:14px;color:var(--mute)}.author small{font-size:12.5px;color:var(--dim)}
+.wall{position:relative;aspect-ratio:1/1;max-width:460px;width:100%;justify-self:center}
+.wall svg{position:absolute;inset:6% 6%;width:88%;height:88%}
+.wall .note{position:absolute;font-size:20px;padding:12px 14px;animation:drift 6s ease-in-out infinite alternate}
+.wall .n1{left:-2%;top:6%;--r:-6deg}.wall .n2{right:-4%;top:14%;--r:5deg;animation-delay:-2s}.wall .n3{left:2%;bottom:8%;--r:4deg;animation-delay:-4s}.wall .n4{right:0;bottom:2%;--r:-4deg;animation-delay:-1s}
+@keyframes drift{from{translate:0 -4px}to{translate:0 6px}}
+@media(max-width:860px){.cv{grid-template-columns:1fr}.wall{max-width:340px}}
+
+/* ---------- Pop ---------- */
+.scene .pop{position:fixed;inset:0;z-index:60;padding:16px;background:rgba(16,26,46,.72);place-items:center}
+.scene .pop.in{display:grid;animation:fadeIn2 .25s both}
+@keyframes fadeIn2{from{opacity:0}to{opacity:1}}
+.pop-card{width:min(680px,100%);max-height:100%;overflow:auto;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:clamp(18px,3vw,28px);box-shadow:8px 8px 0 var(--sun);animation:popIn .4s cubic-bezier(.2,1.3,.3,1) both}
+@keyframes popIn{from{transform:scale(.9) translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.pop-card>*+*{margin-top:14px}
+.pop .tag{display:inline-block;background:var(--ink);color:var(--sun);font:700 12.5px var(--f);padding:3px 10px;border-radius:5px}
+.opts{display:grid;gap:9px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:9px;padding:11px 13px;line-height:1.4;transition:border-color .12s,background .12s}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt .k{font:800 14px var(--f);background:var(--ink);color:#fff;border-radius:5px;min-width:24px;height:24px;display:grid;place-items:center;flex:none}
+.opt.ok{border-color:var(--mint);background:#E4F8F0}.opt.bad{border-color:var(--coral);background:#FFEBE8;animation:shake .35s}
+.opt:disabled{cursor:default}
+.opt:disabled:not(.ok):not(.bad){opacity:.55}
+.fb{display:none;padding:11px 14px;border-radius:9px;font-size:14.5px;line-height:1.5}
+.fb.show{display:block;animation:fadeIn .3s both}
+.fb.ok{background:#E4F8F0;border:1.5px solid var(--mint);color:#06452F}
+.fb.bad{background:#FFEBE8;border:1.5px solid var(--coral);color:#6E1409}
+.pop-foot{display:flex;justify-content:flex-end;gap:10px}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* ---------- KPIs y puntos ---------- */
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kpi{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:12px 14px}
+.kpi small{display:block;font-size:13px;color:var(--mute)}
+.kpi b{display:block;font:800 clamp(30px,4.4vw,50px)/1 var(--f);letter-spacing:-.04em;margin:4px 0 2px}
+.kpi span{font:700 13px var(--f);color:var(--coralT)}
+.dm{display:grid;grid-template-columns:repeat(18,1fr);gap:5px;max-width:480px}
+.dm i{aspect-ratio:1;border-radius:50%;background:#C9D1DD;transition:background .3s}
+.dm.on i.l{background:var(--coral);transition-delay:calc(var(--d)*1ms)}
+.dmcap{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--mute)}
+.dmcap i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+/* junta */
+.junta{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.junta .note{font-size:19px;padding-top:18px}
+.junta .note b{display:block;font:800 13.5px var(--f);margin-bottom:6px;letter-spacing:0}
+@media(max-width:1000px){.junta{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.junta{grid-template-columns:1fr}}
+.vote{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:700px){.vote{grid-template-columns:1fr}}
+.vote .opt{align-items:center}
+.vote .opt.sel{border-color:var(--ink);background:var(--sun2)}
+.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.rules .r{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:12px}
+.rules .r b{display:block;font:800 22px/1.05 var(--f);letter-spacing:-.03em}
+.rules .r span{font-size:13px;color:var(--mute)}
+@media(max-width:860px){.rules{grid-template-columns:1fr 1fr}}
+.route{display:flex;gap:6px;flex-wrap:wrap}
+.route span{font:700 12.5px var(--f);background:var(--ink);color:#fff;border-radius:6px;padding:4px 9px}
+.route span em{font-style:normal;color:var(--sun);margin-left:6px}
+
+/* double diamond */
+.dd{width:100%;height:auto;display:block}
+.dd text{font:700 13px var(--f);fill:var(--ink)}
+.dd .ph rect{fill:#fff;stroke:var(--ink);stroke-width:2}
+.dd .ph.cur rect{fill:var(--sun)}
+.dd .dia{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:5 5;animation:dash 2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-20}}
+
+/* clasificador */
+.cl-list{display:grid;gap:10px}
+.cl-row{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:#fff;transition:border-color .2s,background .2s}
+.cl-row.done{border-color:var(--mint);background:#F0FBF7}
+.cl-q{font-size:15.5px;line-height:1.4}
+.cl-q q{font-style:italic}
+.cl-q small{display:block;color:var(--mute);margin-top:2px;font-size:12.5px}
+.cl-btns{display:flex;gap:8px;flex-wrap:wrap}
+.cl-btns button{border:2px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font-size:13.5px;font-weight:600;text-align:left;line-height:1.3}
+.cl-btns button:hover:not(:disabled){border-color:var(--ink)}
+.cl-btns button.bad{border-color:var(--coral);background:#FFEBE8;animation:shake .35s}
+.cl-btns button.ok{border-color:var(--mint);background:#DDF6EC;color:#06452F}
+.cl-row.done .cl-btns button:not(.ok){display:none}
+.cl-fb{display:none;font-size:13.5px;color:var(--mintT)}
+.cl-row.done .cl-fb{display:block}
+.cl-row.wr .cl-fb{display:block;color:var(--coralT)}
+
+/* sombreros */
+.hats{display:flex;gap:8px;flex-wrap:wrap}
+.hat{display:flex;align-items:center;gap:7px;font:600 13px var(--f);background:#fff;border:1.5px solid var(--line);border-radius:99px;padding:3px 11px 3px 4px}
+.hat i{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);flex:none}
+.hbtn{display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 5px!important;border-radius:99px!important}
+.hbtn i{width:20px;height:20px;border-radius:50%;border:2px solid var(--ink);flex:none}
+
+/* flip */
+.flips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:700px){.flips{grid-template-columns:1fr 1fr}}
+.flip{perspective:900px;border:0;background:none;padding:0;min-height:150px;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;min-height:150px;transition:transform .6s cubic-bezier(.3,1.3,.5,1);transform-style:preserve-3d;display:block}
+.flip.fl .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:10px;padding:14px 15px;display:flex;flex-direction:column;justify-content:space-between}
+.flip .f{background:#fff;border:2px solid var(--coral);box-shadow:4px 4px 0 var(--coral)}
+.flip .f b{font-size:16.5px;line-height:1.25}
+.flip .f span{font-size:12.5px;color:var(--coralT);font-weight:700}
+.flip .b{background:#DDF6EC;border:2px solid var(--mint);box-shadow:4px 4px 0 var(--mint);transform:rotateY(180deg)}
+.flip .b b{font-size:16.5px;line-height:1.25;color:#06452F}
+.flip .b span{font-size:12.5px;color:var(--mintT);font-weight:700}
+
+/* nueve puntos */
+.nd{width:100%;max-width:620px;height:auto;display:block;background:#fff;border:2px solid var(--ink);border-radius:10px;touch-action:none;cursor:crosshair}
+.nd .dot{fill:var(--ink)}.nd .dot.hit{fill:var(--mint)}
+.nd .seg{stroke:var(--sky);stroke-width:5;stroke-linecap:round;fill:none}
+.nd .prev{stroke:var(--sky);stroke-width:3;stroke-dasharray:6 6;opacity:.5;fill:none}
+.nd .vtx{fill:var(--sun);stroke:var(--ink);stroke-width:2}
+.nd .sol{stroke:var(--coral);stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.nd .cur{fill:none;stroke:var(--ink);stroke-width:2;opacity:.5}
+.ndbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ndst{font:700 15px var(--f)}
+
+/* ecosistema */
+.eco{width:100%;height:auto;display:block}
+.eco text{font-family:var(--f)}
+.eco .nd2 rect{fill:#fff;stroke:var(--ink);stroke-width:2;transition:fill .15s}
+.eco .al{cursor:pointer}.eco .gp{cursor:pointer}
+.eco .al:hover rect,.eco .gp:hover rect{fill:var(--sun2)}
+.eco .al.sel rect{fill:var(--sun)}
+.eco .al.ok rect{fill:#DDF6EC;stroke:var(--mint)}
+.eco .gp.ok rect{fill:#DDF6EC;stroke:var(--mint)}
+.eco .t1{font-weight:700;font-size:14px;fill:var(--ink)}.eco .t2{font-size:11.5px;fill:var(--mute)}
+.eco .lk{fill:none;stroke:var(--mint);stroke-width:3.5;stroke-linecap:round;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw .6s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.eco .lbl{font:700 12px var(--f);fill:var(--mute)}
+
+/* portafolio */
+.pf{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(250px,.9fr);gap:14px;align-items:start}
+@media(max-width:900px){.pf{grid-template-columns:1fr}}
+.ideas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.ideas{grid-template-columns:1fr 1fr}}
+.idea{position:relative;text-align:left;background:#fff;border:2px solid var(--line);border-radius:10px;padding:10px 11px;display:grid;gap:5px;align-content:start;min-height:0;transition:border-color .12s,background .12s,transform .12s}
+.idea:hover{border-color:var(--ink)}
+.idea.sel{border-color:var(--ink);background:var(--sun2);box-shadow:3px 3px 0 var(--ink)}
+.idea.sel::after{content:"En la cartera";position:absolute;top:-10px;right:8px;background:var(--ink);color:var(--sun);font:700 11px var(--f);padding:1px 8px;border-radius:5px}
+.idea.viol.sel{border-color:var(--coral);background:#FFEBE8;box-shadow:3px 3px 0 var(--coral)}
+.idea b{font-size:14.5px;line-height:1.2}
+.idea p{font-size:12.5px;color:var(--mute);line-height:1.35}
+.idea .mt{display:flex;justify-content:space-between;gap:6px;font:700 12.5px var(--f)}
+.idea .mt span:last-child{color:var(--dim)}
+.pips{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;font-size:11.5px;color:var(--mute);align-items:center}
+.pip{display:flex;gap:2px}.pip i{width:11px;height:6px;border-radius:2px;background:#D3DAE5}.pip i.on{background:var(--ink)}
+.tg{font:700 11px var(--f);border-radius:5px;padding:1px 6px;width:max-content;background:#E3E9F2;color:var(--ink2)}
+.tg.cliente{background:#DCE8FF;color:var(--skyT)}.tg.operación{background:#E2F6EC;color:var(--mintT)}.tg.cultura{background:#FFE3EC;color:#9C1B4A}
+.side>*+*{margin-top:12px}
+.thermo{height:26px;border:2px solid var(--ink);border-radius:8px;background:#fff;position:relative;overflow:hidden}
+.thermo div{height:100%;background:var(--mint);transition:width .3s,background .3s;width:0}
+.thermo.over div{background:var(--coral)}
+.thermo span{position:absolute;inset:0;display:grid;place-items:center;font:800 13px var(--f)}
+.chk{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:13.5px}
+.chk li{display:flex;gap:8px;align-items:flex-start;color:var(--mute)}
+.chk li::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid var(--line);flex:none;margin-top:2px;background:#fff}
+.chk li.ok{color:var(--ink)}.chk li.ok::before{background:var(--mint);border-color:var(--mint);box-shadow:inset 0 0 0 3px #fff}
+.chk li.no{color:var(--coralT)}.chk li.no::before{background:var(--coral);border-color:var(--coral);box-shadow:inset 0 0 0 3px #fff}
+.mbar{display:grid;grid-template-columns:96px 1fr 28px;gap:8px;align-items:center;font-size:12.5px}
+.mbar>div{height:10px;background:#D9DFE9;border-radius:5px;overflow:hidden}
+.mbar>div i{display:block;height:100%;background:var(--sky);width:0;transition:width .35s;border-radius:5px}
+.mbar.neg>div i{background:var(--coral)}
+.mbar output{font:700 12.5px var(--f);text-align:right}
+
+/* descartadas */
+.dtab{display:grid;gap:8px}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px;padding:9px 12px;border:2px solid var(--line);border-radius:9px;background:#fff;font-size:13.5px}
+.drow b{font-size:14px}
+.drow span{color:var(--mute)}
+.inrow{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;border:2px solid var(--ink);border-radius:9px;background:var(--sun2);font-size:14px}
+.inrow b{font-weight:700}
+@media(max-width:640px){.drow{grid-template-columns:1fr}}
+
+/* chart */
+.chart{width:100%;height:auto;display:block;background:#fff;border:2px solid var(--ink);border-radius:10px}
+.chart text{font:600 11.5px var(--f);fill:var(--mute)}
+.chart .ax{stroke:var(--line);stroke-width:1}
+.chart .la{fill:none;stroke:var(--coral);stroke-width:3.5}
+.chart .lb{fill:none;stroke:var(--sky);stroke-width:3.5}
+.chart .mk{fill:var(--sun);stroke:var(--ink);stroke-width:2.5}
+.chart .thr{stroke:var(--coral);stroke-width:2.5;stroke-dasharray:7 5}
+.rng{display:grid;gap:4px}
+.rng label{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.rng output{font:800 15px var(--f)}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px}
+.tech{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.tech{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.tech{grid-template-columns:1fr}}
+.tc{text-align:left;background:#fff;border:2px solid var(--line);border-radius:10px;padding:11px 12px;display:grid;gap:6px;align-content:start}
+.tc:hover:not(:disabled){border-color:var(--ink)}
+.tc.sel{border-color:var(--ink);background:var(--sun2);box-shadow:3px 3px 0 var(--ink)}
+.tc.bad{border-color:var(--coral);background:#FFEBE8;animation:shake .35s}
+.tc.ok{border-color:var(--mint);background:#DDF6EC}
+.tc b{font-size:14.5px;line-height:1.2}
+.tc p{font-size:12.5px;color:var(--mute);line-height:1.35}
+.tc .pips{margin-top:2px}
+.sentence{background:var(--sun2);border:2px dashed var(--ink);border-radius:10px;padding:12px 14px;font-size:15.5px;line-height:1.55}
+.sentence b{background:#fff;border-radius:4px;padding:0 5px}
+.mc{display:grid;gap:8px}
+.mc .opt{padding:9px 12px;font-size:14.5px}
+.mc .opt.sel{border-color:var(--ink);background:var(--sun2)}
+.ladder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.ladder{grid-template-columns:1fr}}
+.step{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:11px 13px;opacity:.25;translate:0 10px;transition:opacity .5s,translate .5s}
+.step.on{opacity:1;translate:0 0}
+.step b{font:800 26px var(--f);letter-spacing:-.03em;display:block}
+.step span{font-size:13px;color:var(--mute)}
+.zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.zn{background:#fff;border:2px solid var(--line);border-radius:10px;padding:9px 12px}
+.zn b{font:800 24px var(--f);display:block}.zn span{font-size:12.5px;color:var(--mute)}
+.zn.lo{border-color:var(--coral)}.zn.lo b{color:var(--coralT)}
+
+/* tarjeta */
+.card2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.card2{grid-template-columns:1fr}}
+.cx{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:10px 13px;font-size:13.5px;line-height:1.45}
+.cx h4{font-size:13.5px;margin-bottom:3px;color:var(--skyT)}
+.cx.wide{grid-column:1/-1}
+.cx ul{margin:0;padding-left:17px}
+.score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.score .kpi b{font-size:clamp(30px,4vw,46px)}
+
+/* drawer */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);z-index:70;background:#fff;border-left:3px solid var(--ink);transform:translateX(102%);transition:transform .3s;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;background:var(--ink);color:#fff}
+.dh b{font-size:17px}
+.dl{overflow:auto;padding:14px 16px 28px;display:grid;gap:10px}
+.dc{border:2px solid var(--ink);border-radius:9px;padding:10px 12px;background:var(--sun2)}
+.dc b{display:block;margin-bottom:2px}.dc p{font-size:13.5px;color:var(--ink2)}
+.dc.lock{border-color:var(--line);background:#F4F6F9;border-style:dashed}.dc.lock b,.dc.lock p{color:#96A1B6}
+.refs{font-size:12.5px;color:var(--mute);line-height:1.5}
+.refs p+p{margin-top:5px}
+.toast{position:fixed;left:50%;bottom:84px;translate:-50% 20px;opacity:0;z-index:80;background:var(--ink);color:#fff;border-radius:9px;padding:9px 16px;font-size:14px;max-width:min(560px,92vw);text-align:center;pointer-events:none;transition:.25s;border:2px solid var(--sun)}
+.toast.show{opacity:1;translate:-50% 0}
+.toast b{color:var(--sun)}
+@media(max-width:760px){.pills{display:none}.brand span{display:none}.prog .pt{display:none}.hud-in{gap:8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* ajustes del motor */
+.scene .ts.in,.scene .cv.in{display:grid}
+body.nos{overflow-y:hidden}
+.pill b{font:800 12px var(--f)}
+.btn.pulse{animation:pulse 1.1s 2}
+.ndbar .btn{white-space:nowrap}
+.tc .cost{font:700 12px var(--f);color:var(--skyT)}
+.tri{font:700 11.5px var(--f);color:var(--mute);letter-spacing:0}
+.card2{align-items:start}
+#mechs .idea.sel::after{content:"Elegida"}
+.eco{max-height:430px}
+</style></head><body>
+<header class="hud"><div class="hud-in">
+  <div class="brand"><b>Sala de guerra creativa</b><span>Pensamiento Disruptivo, G5</span></div>
+  <nav class="pills" id="pills" aria-label="Capítulos"></nav>
+  <div class="hud-r">
+    <div class="clock" title="Tiempo restante de la sesión"><b id="clk">60:00</b><em id="pace">Listos para empezar</em><button id="bClk" type="button" aria-label="Pausar o reanudar el reloj">||</button></div>
+    <button class="chip" id="bConc" type="button">Conceptos <b id="cCount">0/15</b></button>
+    <button class="chip" id="bScore" type="button" title="Aciertos a la primera">Aciertos <b id="cScore">0/0</b></button>
+  </div>
+</div></header>
+
+<main class="stage" id="stage">
+
+<!-- ===== 0 LA SALA ===== -->
+<section class="scene" data-name="La sala" data-short="Sala" data-min="3" data-notitle>
+  <div class="cv slide" data-step id="cover">
+    <div>
+      <p class="kicker">Pensamiento Disruptivo, G5</p>
+      <h1>¿<span class="x">Copiar</span><br>o <span class="y">crear</span>?</h1>
+      <p class="sub">La junta de AgroAndes decide en 60 minutos. Ustedes son la sala de guerra creativa.</p>
+      <div class="chips"><span>Desarrollo de soluciones creativas para maximizar el impacto</span><span>Especialización en Inteligencia de Negocios</span></div>
+      <div class="author"><b>Andrés Julián Escobar Cardona</b><span>andres_escobar@cun.edu.co</span><small>Docente, Corporación Unificada Nacional de Educación Superior (CUN)</small></div>
+    </div>
+    <div class="wall" aria-hidden="true">
+      <svg viewBox="0 0 400 400"><circle cx="200" cy="200" r="168" fill="#fff" stroke="#101A2E" stroke-width="3"/><circle id="ring" cx="200" cy="200" r="150" fill="none" stroke="#FFD23F" stroke-width="16" stroke-linecap="round" stroke-dasharray="942.5" stroke-dashoffset="0" transform="rotate(-90 200 200)"/><text x="200" y="212" text-anchor="middle" font-family="Bricolage Grotesque,system-ui,sans-serif" font-weight="800" font-size="78" fill="#101A2E" letter-spacing="-3" id="ringT">60:00</text><text x="200" y="248" text-anchor="middle" font-family="Bricolage Grotesque,system-ui,sans-serif" font-weight="600" font-size="17" fill="#46556F">minutos para la junta</text></svg>
+      <div class="note n1">Empatizar antes de proponer</div>
+      <div class="note pink n2">¿Y si lo invertimos?</div>
+      <div class="note mint n3">Prototipo en 10 días</div>
+      <div class="note sky n4">Aliados, no solo proveedores</div>
+    </div>
+  </div>
+
+  <div class="slide" data-step id="figs">
+    <div class="head"><p class="kicker">Briefing de la mañana</p></div>
+    <div class="beat"><p>AgroAndes funcionó <b>35 años</b>: compra al mayorista, almacena, reparte en ruta y cobra a 30 días. Hoy lleva tres años perdiendo ventas, margen y clientes.</p></div>
+    <div class="split">
+      <div>
+        <div class="kpis">
+          <div class="kpi"><small>Ventas netas, millones COP</small><b class="count" data-to="82000">0</b><span>98.000 en 2023 (-16 %)</span></div>
+          <div class="kpi"><small>Margen bruto</small><b><span class="count" data-to="17" style="font:inherit;color:inherit">0</span> %</b><span>21 % en 2023 (-4 puntos)</span></div>
+          <div class="kpi"><small>Clientes activos</small><b class="count" data-to="1180">0</b><span>1.450 en 2023 (-270 tiendas)</span></div>
+          <div class="kpi"><small>Entrega de un pedido regular</small><b><span class="count" data-to="48" style="font:inherit;color:inherit">0</span> h</b><span>CampoDirecto entrega en 24 h</span></div>
+        </div>
+        <p class="small" style="margin-top:10px">Además, pierde el 11 % del producto que compra; CampoDirecto, cerca del 4 %.</p>
+      </div>
+      <div>
+        <div class="dm" id="dm" aria-label="Cada punto es una de las 270 tiendas perdidas entre 2023 y 2025"></div>
+        <div class="dmcap" style="margin-top:10px"><span><i style="background:var(--coral)"></i>210 hoy compran a CampoDirecto</span><span><i style="background:#C9D1DD"></i>60 por otras razones</span></div>
+        <p class="small" style="margin-top:6px">Cada punto es una de las 270 tiendas perdidas entre 2023 y 2025.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-step data-gate id="junta">
+    <div class="head"><p class="kicker">Sesión de la junta directiva</p></div>
+    <div class="junta">
+      <div class="note" style="--r:-2deg"><b>Dr. Ramírez, gerente general</b>No habrá despidos masivos. Ya hay demasiada incertidumbre.</div>
+      <div class="note mint" style="--r:1.5deg"><b>Dra. Salcedo, directora financiera</b>Hasta COP 1.200 millones. El retorno debe verse en 24 meses.</div>
+      <div class="note pink" style="--r:-1deg"><b>Dr. Mejía, director comercial</b>Ya no hay tiempo. Copiemos su marketplace en 90 días.</div>
+      <div class="note sky" style="--r:2deg"><b>Dra. Torres, directora de operaciones</b>Mi equipo de ruta conoce a cada tendero por su nombre. Eso CampoDirecto no lo tiene.</div>
+      <div class="note white" style="--r:-1.5deg"><b>Dr. Vélez, miembro independiente</b>¿Cómo sabremos, a tiempo, si nos estamos equivocando?</div>
+    </div>
+    <div class="beat"><p>Antes de usar una sola técnica creativa: <b>¿qué votarían hoy, solo con su intuición?</b> Guarden el voto; lo revisamos al final.</p></div>
+    <div class="vote" id="vote"></div>
+  </div>
+
+  <div class="slide" data-step id="mision">
+    <div class="head"><p class="kicker">La misión de la sala</p></div>
+    <h3 style="font-size:clamp(24px,3.4vw,40px);max-width:24ch">¿Cómo diseñar soluciones creativas que maximicen el impacto de AgroAndes sin quemar la caja ni al equipo?</h3>
+    <div class="rules">
+      <div class="r"><b>COP 1.200 millones</b><span>presupuesto máximo en 12 meses</span></div>
+      <div class="r"><b>24 meses</b><span>horizonte para mostrar retorno</span></div>
+      <div class="r"><b>Sin despidos masivos</b><span>el personal se reentrena o se reubica</span></div>
+      <div class="r"><b>Eje Cafetero en 6 meses</b><span>CampoDirecto llega con crédito a 45 días y certificación de origen</span></div>
+    </div>
+    <div class="beat"><p>Tienen <b>una hora</b>. Cada capítulo es una fase del proceso creativo y termina con una decisión que ustedes toman. Lo que decidan hoy alimenta el ítem 3 del ACA Final.</p></div>
+    <div class="route" id="route"></div>
+  </div>
+</section>
+
+<!-- ===== 1 EMPATIZAR ===== -->
+<section class="scene" data-name="Empatizar" data-short="Empatizar" data-min="7" data-num="1" data-title="Escuchar antes de proponer" data-sub="Cuatro personas hablan. Casi nadie pide lo que parece." data-obj="Distinguir lo que dice un usuario de lo que realmente necesita.">
+  <div class="slide" data-step data-unlock="dt" id="s1a">
+    <div class="head"><h3>Cinco fases, dos diamantes</h3></div>
+    <div class="panel soft">
+      <svg class="dd" viewBox="0 0 760 196" role="img" aria-label="Doble diamante del design thinking: abrir y cerrar dos veces">
+        <polygon class="dia" points="20,78 170,14 320,78 170,142"/><polygon class="dia" points="370,78 545,14 740,78 545,142"/>
+        <text x="170" y="74" text-anchor="middle">Entender el problema correcto</text><text x="170" y="94" text-anchor="middle" style="font-weight:500;fill:#46556F">abrir y luego cerrar</text>
+        <text x="545" y="74" text-anchor="middle">Construir la solución correcta</text><text x="545" y="94" text-anchor="middle" style="font-weight:500;fill:#46556F">abrir y luego cerrar</text>
+        <g class="ph cur"><rect x="10" y="156" width="140" height="32" rx="7"/><text x="80" y="177" text-anchor="middle">Empatizar</text></g>
+        <g class="ph"><rect x="160" y="156" width="140" height="32" rx="7"/><text x="230" y="177" text-anchor="middle">Definir</text></g>
+        <g class="ph"><rect x="310" y="156" width="140" height="32" rx="7"/><text x="380" y="177" text-anchor="middle">Idear</text></g>
+        <g class="ph"><rect x="460" y="156" width="140" height="32" rx="7"/><text x="530" y="177" text-anchor="middle">Prototipar</text></g>
+        <g class="ph"><rect x="610" y="156" width="140" height="32" rx="7"/><text x="680" y="177" text-anchor="middle">Probar</text></g>
+      </svg>
+    </div>
+    <div class="concept"><span class="tag">Concepto</span><h3>Design thinking: la solución nace del usuario</h3>
+      <p>Es una metodología centrada en las personas que combina creatividad y lógica. Se apoya en tres ideas: <b>empatía</b> como punto de partida, <b>experimentación</b> con prototipos reales y alternancia entre pensar <b>divergente</b> (muchas ideas) y <b>convergente</b> (elegir con criterio).</p></div>
+  </div>
+  <div class="slide" data-step data-gate id="s1b" data-unlock-done="empatia">
+    <div class="head"><h3>Cuatro entrevistas, cuatro hallazgos</h3></div>
+    <div class="beat"><p>Don Hernán, Doña Marleny, Camilo y Luis hablaron con el equipo de campo. <b>La cita es el dato; la necesidad es el hallazgo.</b> Elijan, para cada voz, lo que necesita de verdad.</p></div>
+    <div class="cl-list" id="cl1"></div>
+  </div>
+  <div class="slide" data-step id="s1c">
+    <div class="head"><h3>Lo que dicen las cuatro voces juntas</h3></div>
+    <div class="grid g4" style="padding-top:8px">
+      <div class="note" style="--r:-2deg">Certeza<small>Don Hernán: saber a tiempo si el pedido está confirmado.</small></div>
+      <div class="note mint" style="--r:1.5deg">Crédito sin trámite<small>Doña Marleny: más plazo sin ir a una oficina.</small></div>
+      <div class="note sky" style="--r:-1deg">Prueba de origen<small>Camilo: decirle a sus clientes de qué finca viene.</small></div>
+      <div class="note pink" style="--r:2deg">Tiempo para vender<small>Luis: menos digitación y menos permisos.</small></div>
+    </div>
+    <div class="beat"><p>Ninguna de las cuatro voces puso el precio de AgroAndes como queja. Piden <b>certeza, trámites simples y confianza.</b> El dato lo respalda: los pedidos por WhatsApp pasaron del 12 % al 41 % entre 2023 y 2025.</p></div>
+  </div>
+  <div class="pop" data-step data-q data-correct="b" id="q1" role="dialog" aria-modal="true" aria-labelledby="q1t">
+    <div class="pop-card"><span class="tag">Pausa, pregunta de la sala</span>
+      <h3 id="q1t">En 2024 AgroAndes lanzó una app de pedidos y solo el 9 % la adoptó. Con lo que acaban de oír, ¿cuál es la causa más probable?</h3>
+      <div class="opts">
+        <button class="opt" type="button" data-k="a" data-fb="Un diseño más bonito no corrige una app que nadie pidió. El problema no era visual."><span class="k">A</span><span>La interfaz gráfica no era atractiva.</span></button>
+        <button class="opt" type="button" data-k="b" data-fb="Los tenderos ya pedían por WhatsApp (41 % de los pedidos) y la app les pedía cambiar de hábito sin resolver su incertidumbre. Se diseñó sin escucharlos."><span class="k">B</span><span>Se diseñó sin entender cómo piden realmente los tenderos.</span></button>
+        <button class="opt" type="button" data-k="c" data-fb="Más publicidad no cambia un hábito que la solución no mejora. Era un problema de diseño, no de difusión."><span class="k">C</span><span>Faltó publicidad para promover la app.</span></button>
+        <button class="opt" type="button" data-k="d" data-fb="La tecnología no era la barrera: WhatsApp es tecnología simple y ganó. La barrera fue el ajuste con el usuario."><span class="k">D</span><span>La tecnología elegida era deficiente.</span></button>
+      </div><div class="fb" aria-live="polite"></div>
+      <div class="pop-foot"><button class="btn ghost sm skip" type="button">Saltar</button><button class="btn go" type="button" disabled>Continuar</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 2 DEFINIR ===== -->
+<section class="scene" data-name="Definir" data-short="Definir" data-min="6" data-num="2" data-title="Definir el reto correcto" data-sub="Un buen reto abre soluciones. Uno malo ya trae la respuesta puesta." data-obj="Convertir los hallazgos en un reto sin solución escondida.">
+  <div class="slide" data-step data-unlock="hmw,diverg" id="s2a">
+    <div class="head"><h3>Un reto no es una solución con signos de pregunta</h3></div>
+    <div class="grid g2" style="padding-top:8px">
+      <div class="note" style="--r:-1.5deg;background:#FFB3A8;color:#4A0B03">Reto disfrazado<small style="font-size:14px;color:#4A0B03">¿Cómo lanzamos una app como la de la competencia? Ya decidió el cómo, sin conocer el para quién.</small></div>
+      <div class="note mint" style="--r:1.5deg">Reto abierto<small style="font-size:14px">¿Cómo podríamos ayudar a [un usuario] a lograr [una necesidad con evidencia], sin romper [una restricción]?</small></div>
+    </div>
+    <div class="concept"><span class="tag">Concepto</span><h3>Primero abrir, después cerrar</h3>
+      <p>Definir es <b>cerrar</b> lo aprendido en un reto claro. Después viene <b>abrir</b> otra vez: muchas ideas sin juzgar. Mezclar ambos momentos mata las buenas ideas antes de que existan.</p></div>
+  </div>
+  <div class="pop" data-step data-q data-correct="b" id="q2" role="dialog" aria-modal="true" aria-labelledby="q2t">
+    <div class="pop-card"><span class="tag">Pausa, pregunta de la sala</span>
+      <h3 id="q2t">En plena lluvia de ideas alguien dice: "eso es muy caro". ¿Qué hace el facilitador?</h3>
+      <div class="opts">
+        <button class="opt" type="button" data-k="a" data-fb="Evaluar desde el minuto uno reduce las ideas a las que ya conocemos. Se pierde justo lo que se busca."><span class="k">A</span><span>Acepta la objeción y descarta la idea para ahorrar tiempo.</span></button>
+        <button class="opt" type="button" data-k="b" data-fb="La objeción es valiosa, pero pertenece a la fase convergente, donde se evalúa con criterios. Anotarla la protege sin frenar la divergencia."><span class="k">B</span><span>Anota la objeción y la reserva para la fase de selección.</span></button>
+        <button class="opt" type="button" data-k="c" data-fb="Votar de inmediato es converger demasiado pronto: se elige entre pocas ideas."><span class="k">C</span><span>Pide votar de inmediato si la idea sigue o no.</span></button>
+        <button class="opt" type="button" data-k="d" data-fb="Cerrar la sesión castiga la participación. Las objeciones se encauzan, no se usan para cancelar."><span class="k">D</span><span>Suspende la sesión hasta tener un presupuesto.</span></button>
+      </div><div class="fb" aria-live="polite"></div>
+      <div class="pop-foot"><button class="btn ghost sm skip" type="button">Saltar</button><button class="btn go" type="button" disabled>Continuar</button></div>
+    </div>
+  </div>
+  <div class="slide" data-step data-gate id="s2b">
+    <div class="head"><h3>Elijan el reto que guiará a la sala</h3></div>
+    <div class="beat"><p>Cinco enunciados llegaron a la mesa. Revisen cuál tiene <b>usuario, necesidad con evidencia y ninguna solución escondida.</b></p></div>
+    <div class="tech" id="retos" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))"></div>
+    <div class="fb" id="retoFb" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ===== 3 LATERAL ===== -->
+<section class="scene" data-name="Pensamiento lateral" data-short="Lateral" data-min="9" data-num="3" data-title="Romper el cuadro" data-sub="La lógica ordenada llega a la misma respuesta que todos. Hay que salirse del camino." data-obj="Cuestionar suposiciones con tres técnicas: inversión, sombreros y analogías.">
+  <div class="slide" data-step data-gate id="s3a" data-unlock-done="lateral">
+    <div class="head"><h3>Reto de los nueve puntos</h3></div>
+    <div class="split" style="grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)">
+      <div class="slide" style="display:block">
+        <div class="beat"><p>Unan los nueve puntos con <b>cuatro líneas rectas</b>, sin levantar el lápiz. Hagan clic para ubicar cada vértice.</p></div>
+        <div class="ndbar" style="margin-top:14px"><span class="ndst" id="ndSt">Líneas 0/4, puntos cubiertos 0/9</span></div>
+        <div class="ndbar" style="margin-top:10px"><button class="btn sm ghost" id="ndReset" type="button">Reiniciar</button><button class="btn sm ghost" id="ndShow" type="button">Ver una solución</button></div>
+        <div class="fb" id="ndFb" aria-live="polite" style="margin-top:12px"></div>
+      </div>
+      <svg class="nd" id="nd" viewBox="0 0 560 360" role="img" aria-label="Tres filas de tres puntos para unir con cuatro líneas"></svg>
+    </div>
+  </div>
+  <div class="slide" data-step data-gate id="s3b" data-unlock-done="inverso">
+    <div class="head"><h3>Pensamiento inverso: ¿cómo haríamos que dejen de comprarnos?</h3></div>
+    <div class="beat"><p>Voltee cada tarjeta y descubra qué le haría a la tienda un competidor malévolo. <b>Lo inquietante es que ya lo estamos haciendo.</b> Al invertirlo aparece la oportunidad.</p></div>
+    <div class="flips" id="flips"></div>
+    <p class="small" id="flipSt">Tarjetas volteadas: 0/6</p>
+  </div>
+  <div class="slide" data-step data-gate id="s3c" data-unlock-done="sombreros">
+    <div class="head"><h3>Seis sombreros para una idea</h3></div>
+    <div class="panel soft" style="padding:10px 14px"><p style="font-size:15px"><b>Idea sobre la mesa:</b> un bot de WhatsApp que confirma pedidos en minutos y ofrece fiado digital a 45 días con la app de crédito aliada.</p></div>
+    <div class="hats" id="hatLeg"></div>
+    <div class="cl-list" id="cl3"></div>
+  </div>
+  <div class="pop" data-step data-q data-correct="a" id="q3" role="dialog" aria-modal="true" aria-labelledby="q3t">
+    <div class="pop-card"><span class="tag">Pausa, analogías y metáforas</span>
+      <h3 id="q3t">Una analogía ayuda a ver un problema desde otra industria. La confirmación de un pedido en AgroAndes se parece más a...</h3>
+      <div class="opts">
+        <button class="opt" type="button" data-k="a" data-fb="El seguimiento de un domicilio en una app de reparto resolvió justo esa ansiedad: saber en qué estado va mi pedido, sin llamar. Es una analogía que se puede convertir en un prototipo."><span class="k">A</span><span>El seguimiento en tiempo real de un domicilio en una app de reparto.</span></button>
+        <button class="opt" type="button" data-k="b" data-fb="Un informe anual mira hacia atrás, igual que el reporte de 9 días. No ayuda a reducir la incertidumbre del tendero."><span class="k">B</span><span>Un informe contable anual.</span></button>
+        <button class="opt" type="button" data-k="c" data-fb="Un catálogo impreso informa productos, no el estado de un pedido."><span class="k">C</span><span>Un catálogo impreso de productos.</span></button>
+        <button class="opt" type="button" data-k="d" data-fb="Una valla no tiene relación con el seguimiento de una transacción puntual."><span class="k">D</span><span>Una valla publicitaria en la carretera.</span></button>
+      </div><div class="fb" aria-live="polite"></div>
+      <div class="pop-foot"><button class="btn ghost sm skip" type="button">Saltar</button><button class="btn go" type="button" disabled>Continuar</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 4 CO-CREAR ===== -->
+<section class="scene" data-name="Co-creación" data-short="Co-crear" data-min="10" data-num="4" data-title="Co-crear con aliados y elegir con criterio" data-sub="Ninguna empresa tiene todas las ideas ni todas las capacidades." data-obj="Sumar aliados y convertir muchas ideas en una cartera que cumpla las reglas de la junta.">
+  <div class="slide" data-step data-gate id="s4a" data-unlock-done="colab">
+    <div class="head"><h3>Mapa de aliados</h3></div>
+    <div class="beat"><p>Seleccionen un aliado (izquierda) y luego la brecha que puede ayudar a cerrar (derecha). <b>Cada aliado debe quedar conectado.</b></p></div>
+    <div class="panel soft" style="padding:10px"><svg class="eco" id="eco" viewBox="0 0 760 346" role="group" aria-label="Aliados y brechas de AgroAndes"></svg></div>
+    <p class="small" id="ecoSt">Aliados conectados: 0/5</p>
+  </div>
+  <div class="slide" data-step data-gate id="s4b" data-unlock-done="cartera">
+    <div class="head"><h3>De muchas ideas a una cartera</h3></div>
+    <p class="small" style="margin-top:-4px">Las cifras de costo y retorno son supuestos ilustrativos del taller, no datos del caso.</p>
+    <div class="pf">
+      <div class="ideas" id="ideas"></div>
+      <div class="side panel" id="pfSide"></div>
+    </div>
+  </div>
+  <div class="slide" data-step id="s4c">
+    <div class="head"><h3>Su decisión, con argumentos</h3></div>
+    <div class="split" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)">
+      <div><p class="small" style="margin-bottom:8px">Entra a la cartera</p><div class="dtab" id="inList"></div></div>
+      <div><p class="small" style="margin-bottom:8px">Alternativas descartadas y por qué</p><div class="dtab" id="outList"></div></div>
+    </div>
+  </div>
+  <div class="pop" data-step data-q data-correct="c" id="q4" role="dialog" aria-modal="true" aria-labelledby="q4t">
+    <div class="pop-card"><span class="tag">La junta responde</span>
+      <h3 id="q4t">El Dr. Mejía insiste: "Sin copiar el marketplace, CampoDirecto nos arrasa en el Eje Cafetero". ¿Qué le responden?</h3>
+      <div class="opts">
+        <button class="opt" type="button" data-k="a" data-fb="Ignorar la urgencia pierde a la junta. Hay que reconocerla y demostrar que la cartera la atiende con mejor retorno."><span class="k">A</span><span>"La competencia no es importante; ya tenemos clientes fieles."</span></button>
+        <button class="opt" type="button" data-k="b" data-fb="Convertir la urgencia en una apuesta de 900 millones, con retorno a 40 meses, rompe dos reglas de la junta a la vez."><span class="k">B</span><span>"Tiene razón: copiemos todo, aunque cueste casi toda la caja."</span></button>
+        <button class="opt" type="button" data-k="c" data-fb="Reconoce la urgencia, la atiende con pilotos de semanas, usa lo que CampoDirecto no tiene (la ruta) y muestra datos: costo, retorno y riesgo."><span class="k">C</span><span>"La urgencia es real. Por eso atacamos las brechas del cliente en semanas con pilotos baratos y apalancamos la ruta; copiar costaría 900 millones y no devuelve la inversión en 24 meses."</span></button>
+        <button class="opt" type="button" data-k="d" data-fb="Pedir más estudios sin actuar es la parálisis que la junta quiere evitar: el reloj de CampoDirecto corre."><span class="k">D</span><span>"Necesitamos seis meses más de estudio antes de decidir."</span></button>
+      </div><div class="fb" aria-live="polite"></div>
+      <div class="pop-foot"><button class="btn ghost sm skip" type="button">Saltar</button><button class="btn go" type="button" disabled>Continuar</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 5 PROTOTIPAR ===== -->
+<section class="scene" data-name="Prototipar" data-short="Prototipar" data-min="9" data-num="5" data-title="Aprender barato antes de apostar fuerte" data-sub="Una idea sin prueba es una opinión. Un prototipo la vuelve evidencia." data-obj="Elegir un prototipo y fijar, antes de probar, qué resultado los hará perseverar o cambiar de rumbo.">
+  <div class="slide" data-step data-unlock="proto" id="s5a">
+    <div class="head"><h3>La app de 2024 y los ciclos de aprendizaje</h3></div>
+    <div class="split" style="grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)">
+      <div>
+        <div class="beat"><p>En 2024, una app completa terminó archivada sin documentar qué se aprendió. <b>Una apuesta única</b> concentra todo el riesgo hasta el final. <b>Los ciclos cortos</b> lo reducen con cada prueba.</p></div>
+        <div class="concept" style="margin-top:16px"><span class="tag">Concepto</span><h3>Prototipado rápido</h3><p>Versiones simplificadas que se prueban de inmediato con usuarios reales: retroalimentación temprana y ajustes <b>antes</b> de una gran inversión.</p></div>
+      </div>
+      <div>
+        <svg class="chart" id="chart" viewBox="0 0 560 300" role="img" aria-label="Incertidumbre frente al gasto acumulado"></svg>
+        <div class="rng" style="margin-top:10px"><label for="cyc">Ciclos de aprendizaje (COP 30 millones cada uno) <output id="cycO">3</output></label><input type="range" id="cyc" min="1" max="8" value="3"></div>
+        <div class="fb show ok" id="cycFb" style="margin-top:8px"></div>
+        <p class="small" style="margin-top:6px">Modelo ilustrativo: cada ciclo reduce un 35 % la incertidumbre restante. La app completa se supone en COP 600 millones.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide" data-step data-gate id="s5b">
+    <div class="head"><h3>¿Con qué prototipo prueban la idea ancla?</h3></div>
+    <div class="beat"><p>Su idea ancla: <b id="anclaN">el bot de pedidos por WhatsApp</b>. Elijan la forma de probarla; el equipo tiene un presupuesto semilla, no una fábrica de software.</p></div>
+    <div class="tech" id="tech"></div>
+    <div class="fb" id="techFb" aria-live="polite"></div>
+    <p class="small">Tiempos y costos ilustrativos del taller.</p>
+  </div>
+  <div class="slide" data-step data-gate id="s5c" data-unlock-done="criterio">
+    <div class="head"><h3>Declaren el criterio antes de ver los datos</h3></div>
+    <div class="split" style="grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
+      <div class="panel soft"><p class="small">1. ¿Qué van a medir?</p><div class="mc" id="mets"></div></div>
+      <div class="panel soft"><div class="rng"><label for="thr" id="thrL">2. Umbral para perseverar</label><input type="range" id="thr" min="10" max="90" value="40" step="5"><output id="thrO" style="font:800 28px var(--f)">40 %</output></div>
+        <div class="sentence" id="sent" style="margin-top:14px">Elijan una métrica de comportamiento.</div>
+        <button class="btn" id="declare" type="button" disabled style="margin-top:12px">Declarar criterio</button>
+        <div class="fb" id="metFb" aria-live="polite"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 6 PROBAR ===== -->
+<section class="scene" data-name="Probar y decidir" data-short="Probar" data-min="6" data-num="6" data-title="Dejar que los datos decidan" data-sub="El piloto corre cuatro semanas. El criterio ya está escrito." data-obj="Decidir entre perseverar, pivotar o parar con el criterio fijado de antemano.">
+  <div class="slide" data-step data-gate id="s6a">
+    <div class="head"><h3>Piloto con 20 tiendas, cuatro semanas</h3></div>
+    <p class="small" style="margin-top:-6px">Resultados simulados para el ejercicio, no datos reales de AgroAndes.</p>
+    <div class="split" style="grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)">
+      <div><svg class="chart" id="pchart" viewBox="0 0 560 280" role="img" aria-label="Resultado semanal del piloto"></svg></div>
+      <div class="side"><p id="pMet" style="font-weight:700"></p><button class="btn" id="runP" type="button">Correr el piloto</button><div class="zones" id="zones" style="display:none"></div><div class="fb" id="pFb" aria-live="polite"></div></div>
+    </div>
+  </div>
+  <div class="slide" data-step data-gate id="s6b" data-unlock-done="pivot,disrup">
+    <div class="head"><h3>¿Perseveran, pivotan o paran?</h3></div>
+    <div class="panel soft" id="decCrit"></div>
+    <div class="vote" id="dec" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+    <div class="fb" id="decFb" aria-live="polite"></div>
+    <div id="ladWrap" style="display:none"><div class="concept"><span class="tag">Concepto</span><h3>Disrupción controlada: escalar con freno</h3><p>Los cambios disruptivos se escalan por etapas, con apuestas pequeñas y reversibles y un criterio de freno en cada peldaño.</p></div><div class="ladder" id="ladder" style="margin-top:14px"></div></div>
+  </div>
+</section>
+
+<!-- ===== 7 MOTIVAR ===== -->
+<section class="scene" data-name="Motivar" data-short="Motivar" data-min="5" data-num="7" data-title="Que la innovación se sostenga" data-sub="En 2024 se retiró el bono a quien lideró el piloto. Desde entonces nadie propone pilotos." data-obj="Diseñar un desafío de innovación que premie aprender, no solo ganar.">
+  <div class="slide" data-step data-gate id="s7a" data-unlock-done="gamif,desafio">
+    <div class="head"><h3>Desafío de innovación AgroAndes: 90 días</h3></div>
+    <div class="beat"><p>Un desafío de innovación es un concurso interno con <b>tiempo limitado y recursos restringidos</b>. Elijan <b>exactamente cuatro mecánicas</b> de gamificación para los 310 empleados: recompensas, clasificaciones, niveles. Una mecánica mal elegida premia lo equivocado.</p></div>
+    <div class="pf" style="grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr)">
+      <div class="ideas" id="mechs" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+      <div class="side panel" id="mSide"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 8 LA JUNTA ===== -->
+<section class="scene" data-name="La junta" data-short="Junta" data-min="5" data-num="8" data-title="Entrar a la junta con una propuesta defendible" data-sub="Su tarjeta de solución se armó con cada decisión que tomaron hoy." data-obj="Integrar la sesión en una propuesta y comprobar qué quedó firme.">
+  <div class="slide" data-step id="s8a">
+    <div class="head"><h3>Su tarjeta de solución</h3><button class="btn sm" id="copyCard" type="button">Copiar texto</button></div>
+    <div class="card2" id="card"></div>
+    <div class="panel soft" id="revote"></div>
+  </div>
+  <div class="pop" data-step data-q data-correct="b" id="z1" role="dialog" aria-modal="true" aria-labelledby="z1t"><div class="pop-card"><span class="tag">Evaluación, 1 de 5</span><h3 id="z1t">¿Qué distingue al pensamiento lateral del pensamiento lógico o vertical?</h3><div class="opts">
+    <button class="opt" type="button" data-k="a" data-fb="El pensamiento lateral no evita lo viable: evita quedarse en lo evidente."><span class="k">A</span><span>Descarta las ideas viables para buscar las extrañas.</span></button>
+    <button class="opt" type="button" data-k="b" data-fb="Cuestiona suposiciones y explora varias direcciones en vez de seguir una secuencia lineal buscando una única respuesta correcta."><span class="k">B</span><span>Cuestiona suposiciones y explora varias direcciones, sin seguir una secuencia lineal.</span></button>
+    <button class="opt" type="button" data-k="c" data-fb="Sirve en cualquier área: productos, procesos y marketing."><span class="k">C</span><span>Solo sirve para campañas de marketing.</span></button>
+    <button class="opt" type="button" data-k="d" data-fb="Esa es la lógica del pensamiento vertical: una secuencia hacia una sola respuesta."><span class="k">D</span><span>Busca la única solución correcta con pasos ordenados.</span></button></div><div class="fb" aria-live="polite"></div><div class="pop-foot"><button class="btn ghost sm skip" type="button">Saltar</button><button class="btn go" type="button" disabled>Continuar</button></div></div></div>
+  <div class="pop" data-step data-q data-correct="c" id="z2" role="dialog" aria-modal="true" aria-labelledby="z2t"><div class="pop-card"><span class="tag">Evaluación, 2 de 5</span><h3 id="z2t">¿Cuál de estos enunciados es un reto bien definido?</h3><div class="opts">
+    <button class="opt" type="button" data-k="a" data-fb="Ya trae la solución escondida y no menciona al usuario."><span class="k">A</span><span>Construir una app como la de la competencia.</span></button>
+    <button class="opt" type="button" data-k="b" data-fb="Es demasiado amplio: no hay usuario, necesidad ni evidencia."><span class="k">B</span><span>Ser una empresa más innovadora.</span></button>
+    <button class="opt" type="button" data-k="c" data-fb="Tiene usuario (la tienda), necesidad con evidencia (certeza) y una restricción (sin sumar costo), y deja abiertas muchas soluciones."><span class="k">C</span><span>¿Cómo podríamos darle a una tienda certeza sobre su pedido sin sumar costo a la ruta?</span></button>
+    <button class="opt" type="button" data-k="d" data-fb="Es una meta financiera, no un reto centrado en una persona."><span class="k">D</span><span>Reducir los costos operativos un 10 %.</span></button></div><div class="fb" aria-live="polite"></div><div class="pop-foot"><button class="btn ghost sm skip" type="button">Saltar</button><button class="btn go" type="button" disabled>Continuar</button></div></div></div>
+  <div class="pop" data-step data-q data-correct="d" id="z3" role="dialog" aria-modal="true" aria-labelledby="z3t"><div class="pop-card"><span class="tag">Evaluación, 3 de 5</span><h3 id="z3t">¿Por qué se fija el criterio de perseverar o pivotar antes de correr el piloto?</h3><div class="opts">
+    <button class="opt" type="button" data-k="a" data-fb="El criterio no acelera el piloto; protege la decisión."><span class="k">A</span><span>Para terminar el piloto más rápido.</span></button>
+    <button class="opt" type="button" data-k="b" data-fb="La métrica no se decide para impresionar a la junta, sino para decidir bien."><span class="k">B</span><span>Para impresionar a la junta con una meta alta.</span></button>
+    <button class="opt" type="button" data-k="c" data-fb="Los pilotos siempre producen datos; el criterio es lo que permite interpretarlos."><span class="k">C</span><span>Porque los pilotos no generan datos útiles.</span></button>
+    <button class="opt" type="button" data-k="d" data-fb="Si el umbral se fija después, es fácil interpretar cualquier resultado como un éxito. Fijarlo antes evita el autoengaño."><span class="k">D</span><span>Para no acomodar la interpretación a los resultados.</span></button></div><div class="fb" aria-live="polite"></div><div class="pop-foot"><button class="btn ghost sm skip" type="button">Saltar</button><button class="btn go" type="button" disabled>Continuar</button></div></div></div>
+  <div class="pop" data-step data-q data-correct="a" id="z4" role="dialog" aria-modal="true" aria-labelledby="z4t"><div class="pop-card"><span class="tag">Evaluación, 4 de 5</span><h3 id="z4t">¿Qué aporta la innovación colaborativa que un equipo interno rara vez tiene por sí solo?</h3><div class="opts">
+    <button class="opt" type="button" data-k="a" data-fb="Integra actores internos y externos (universidades, aliados, clientes) y suma capacidades que la organización no tiene en su núcleo."><span class="k">A</span><span>Perspectivas y capacidades diversas, internas y externas.</span></button>
+    <button class="opt" type="button" data-k="b" data-fb="La colaboración no reduce el esfuerzo a cero; reparte y enriquece el trabajo."><span class="k">B</span><span>La garantía de que ninguna idea fallará.</span></button>
+    <button class="opt" type="button" data-k="c" data-fb="Al contrario: busca derribar las barreras jerárquicas y los silos."><span class="k">C</span><span>Una jerarquía más estricta para decidir.</span></button>
+    <button class="opt" type="button" data-k="d" data-fb="La colaboración incluso puede abrirse a clientes y competidores en ciertos casos."><span class="k">D</span><span>Un proceso cerrado a los actores externos.</span></button></div><div class="fb" aria-live="polite"></div><div class="pop-foot"><button class="btn ghost sm skip" type="button">Saltar</button><button class="btn go" type="button" disabled>Continuar</button></div></div></div>
+  <div class="pop" data-step data-q data-correct="b" id="z5" role="dialog" aria-modal="true" aria-labelledby="z5t"><div class="pop-card"><span class="tag">Evaluación, 5 de 5</span><h3 id="z5t">Un ranking público de ventas por vendedor, como única mecánica de juego, tiene el riesgo de...</h3><div class="opts">
+    <button class="opt" type="button" data-k="a" data-fb="Una competencia mal diseñada no promueve el aprendizaje: lo castiga si el resultado es adverso."><span class="k">A</span><span>Fomentar la experimentación y el aprendizaje de los errores.</span></button>
+    <button class="opt" type="button" data-k="b" data-fb="Premia solo el resultado individual: puede erosionar la colaboración y desincentivar los pilotos que podrían fallar."><span class="k">B</span><span>Erosionar la colaboración y premiar solo el resultado.</span></button>
+    <button class="opt" type="button" data-k="c" data-fb="Un ranking no reduce silos; tiende a reforzarlos."><span class="k">C</span><span>Eliminar los silos entre áreas.</span></button>
+    <button class="opt" type="button" data-k="d" data-fb="El problema no es la motivación: es qué conducta premia."><span class="k">D</span><span>Desmotivar a todos los empleados por igual.</span></button></div><div class="fb" aria-live="polite"></div><div class="pop-foot"><button class="btn ghost sm skip" type="button">Saltar</button><button class="btn go" type="button" disabled>Continuar</button></div></div></div>
+  <div class="slide" data-step id="s8b">
+    <div class="head"><h3>Resultado de la sesión</h3></div>
+    <div class="score">
+      <div class="kpi"><small>Aciertos a la primera</small><b id="fScore">0/0</b><span style="color:var(--mintT)" id="fRank"></span></div>
+      <div class="kpi"><small>Conceptos desbloqueados</small><b id="fConc">0/15</b><span style="color:var(--mintT)">el glosario queda en el botón Conceptos</span></div>
+      <div class="kpi"><small>Tiempo usado</small><b id="fTime">0:00</b><span style="color:var(--mintT)" id="fPace"></span></div>
+    </div>
+    <div class="panel soft"><p class="small" style="margin-bottom:8px">Conceptos clave de la unidad y el capítulo donde los trabajaron</p><div class="hats"><span class="hat">Pensamiento lateral, cap. 3</span><span class="hat">Innovación colaborativa, cap. 4</span><span class="hat">Prototipado rápido, cap. 5</span><span class="hat">Gamificación, cap. 7</span><span class="hat">Desafíos de innovación, cap. 7</span><span class="hat">Design thinking, caps. 1, 2 y 5</span><span class="hat">Disrupción controlada, cap. 6</span></div></div>
+    <div class="concept"><span class="tag">Siguiente paso</span><h3>Lo de hoy es el insumo del ítem 3 del ACA Final</h3>
+      <p>Lleven al pitch de 1:30 y al documento de 4 a 6 páginas: el <b>reto</b> y el proceso creativo que lo originó, la <b>cartera</b> con las alternativas descartadas (incluida copiar el marketplace) y el <b>prototipo</b> con hipótesis, métrica y criterio para perseverar o cambiar de rumbo. Entrega: domingo 15 de noviembre, 23:59.</p></div>
+  </div>
+</section>
+</main>
+
+<footer class="nav"><div class="nav-in">
+  <button class="btn ghost sm" id="bPrev" type="button">Atrás</button>
+  <div class="prog" id="prog"></div>
+  <button class="btn ghost sm" id="bSkip" type="button" hidden>Saltar actividad</button>
+  <button class="btn" id="bNext" type="button">Continuar</button>
+</div></footer>
+
+<aside class="drawer" id="dConc" aria-label="Conceptos"><div class="dh"><b>Conceptos de la sesión</b><button class="btn sm" data-close type="button">Cerrar</button></div><div class="dl"><div id="dcList" style="display:grid;gap:10px"></div>
+<div class="refs"><p><b>Para profundizar</b></p>
+<p>Brown, T. (2008). Design thinking. <i>Harvard Business Review, 86</i>(6), 84-92.</p>
+<p>Christensen, C. M. (1997). <i>The innovator's dilemma: When new technologies cause great firms to fail</i>. Harvard Business Review Press.</p>
+<p>De Bono, E. (1970). <i>Lateral thinking: Creativity step by step</i>. Harper &amp; Row.</p>
+<p>De Bono, E. (1985). <i>Six thinking hats</i>. Little, Brown.</p>
+<p>Tidd, J., &amp; Bessant, J. (2018). <i>Managing innovation: Integrating technological, market and organizational change</i> (6th ed.). Wiley.</p>
+<p>Westerman, G., Bonnet, D., &amp; McAfee, A. (2014). <i>Leading digital: Turning technology into business transformation</i>. Harvard Business Review Press.</p></div></div></aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var N=function(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')};
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+
+var CONCEPTS={
+ dt:['Design thinking','Metodología de solución de problemas centrada en las personas que combina creatividad y lógica. Se apoya en la empatía como punto de partida, en la experimentación con prototipos y en alternar pensamiento divergente y convergente. Sus fases: empatizar, definir, idear, prototipar y probar. Reduce riesgos y crea valor sostenido.'],
+ empatia:['Empatía y escucha del usuario','Observar y entrevistar para entender lo que la persona hace, siente y necesita, que casi nunca coincide con lo que pide. Evita diseñar para un usuario imaginario.'],
+ hmw:['Reto de diseño','Se enuncia como pregunta abierta con un usuario, una necesidad con evidencia y una restricción, sin esconder la solución. "¿Cómo podríamos ayudar a [usuario] a lograr [necesidad], sin romper [restricción]?"'],
+ diverg:['Pensamiento divergente y convergente','Divergir es generar muchas ideas sin juzgarlas; converger es evaluarlas y elegir con criterios. Mezclar ambos momentos mata las buenas ideas antes de que existan.'],
+ lateral:['Pensamiento lateral','Creado por Edward de Bono. Frente al pensamiento lógico o vertical, que sigue una secuencia hacia una única respuesta, rompe suposiciones ("¿y si no fuera así?"), cambia de perspectiva y evita la linealidad. Sus técnicas: seis sombreros, analogías y metáforas, y pensamiento inverso. Sirve para productos, procesos y marketing.'],
+ inverso:['Pensamiento inverso','Se pregunta cómo provocar el problema para descubrir qué lo causa. Al invertir cada causa aparece una oportunidad de mejora.'],
+ sombreros:['Seis sombreros para pensar','Blanco: hechos y datos. Rojo: emociones. Negro: riesgos. Amarillo: beneficios. Verde: ideas nuevas. Azul: gestión del proceso. Evita que el grupo mezcle modos de pensar al mismo tiempo.'],
+ colab:['Innovación colaborativa','Co-creación con actores internos y externos (empleados, proveedores, clientes, startups, aliados e incluso competidores) para sumar perspectivas y capacidades que la organización no tiene en su núcleo. Exige derribar barreras jerárquicas y silos, y se apoya en plataformas de gestión de ideas y espacios digitales. Mejora la calidad, acelera la innovación y motiva a los empleados.'],
+ cartera:['Cartera de innovación y triple criterio','Una idea merece avanzar si es deseable (el usuario la quiere), factible (se puede hacer) y viable (el negocio la sostiene). Una cartera equilibra apuestas de distinto plazo y riesgo dentro de las restricciones.'],
+ proto:['Prototipado rápido','Versiones simplificadas de una solución que se prueban de inmediato con usuarios reales. Ciclo: identificar el problema, crear un prototipo inicial, probar y recoger retroalimentación, e iterar. Herramientas: impresión 3D, Figma o Sketch, simuladores; también sirve para probar procesos. Reduce riesgos, acorta el desarrollo y fomenta una cultura de experimentación.'],
+ criterio:['Criterio de decisión previo','Antes de probar se declara qué se mide y qué resultado hará perseverar, pivotar o parar. Evita interpretar los datos a conveniencia una vez que se conocen.'],
+ pivot:['Perseverar, pivotar o parar','Tres decisiones posibles tras una prueba: seguir igual, cambiar la propuesta con lo aprendido, o detener y reasignar recursos. Parar a tiempo también es un resultado valioso.'],
+ disrup:['Disrupción controlada','Implementar cambios disruptivos de forma planificada para liderar el cambio en lugar de reaccionar a él. Permite experimentar con nuevas tecnologías, modelos de negocio o procesos con apuestas pequeñas y reversibles, escaladas por etapas y con un criterio de freno en cada peldaño.'],
+ gamif:['Gamificación','Aplicación de dinámicas de juego en contextos no lúdicos para aumentar participación, motivación y creatividad. Elementos clave: sistemas de recompensas (puntos, insignias), clasificaciones y competencias, y niveles de desafío. También se usa en formación, productividad y fidelización de clientes con puntos. Funciona si premia la conducta correcta: un ranking individual como única mecánica puede erosionar la colaboración.'],
+ desafio:['Desafío de innovación','Dinámica, a menudo un concurso interno, en la que los equipos resuelven un problema específico con creatividad, en un tiempo limitado y con recursos restringidos. Genera sentido de urgencia, premia las mejores propuestas y sirve para identificar talento e ideas de largo plazo.']
+};
+var CKEYS=['dt','empatia','hmw','diverg','lateral','inverso','sombreros','colab','cartera','proto','criterio','pivot','disrup','gamif','desafio'];
+
+var S={cur:0,max:0,t:0,started:false,paused:false,unlocked:{},sc:{ok:0,total:0},pos:[],sl:[],
+  vote0:null,reto:null,port:null,ancla:null,links:[],proto:null,metric:null,thr:40,pilot:null,dec:null,mechs:null};
+window.__S=S;
+var scenes=$$('.scene');
+var visited={0:true};
+
+/* ---------- escenas: portada de capítulo ---------- */
+scenes.forEach(function(sc,i){
+  if(!sc.hasAttribute('data-notitle')){
+    var t=document.createElement('div');t.className='slide ts';t.setAttribute('data-step','');
+    t.innerHTML='<span class="bignum" aria-hidden="true">'+sc.dataset.num+'</span><p class="kicker">Capítulo '+sc.dataset.num+'</p><h2>'+sc.dataset.title+'</h2><p class="subt">'+sc.dataset.sub+'</p><div class="mission"><div class="note">'+sc.dataset.obj+'</div></div><span class="time">'+sc.dataset.min+' min</span>';
+    sc.insertBefore(t,sc.firstChild);
+  }
+  sc._steps=Array.prototype.filter.call(sc.children,function(c){return c.hasAttribute('data-step')});
+  S.pos[i]=-1;S.sl[i]=-1;
+});
+var CUM=[],tot=0;scenes.forEach(function(s){tot+=+s.dataset.min;CUM.push(tot)});
+
+/* ---------- utilidades ---------- */
+var toastT;
+function toast(m){var t=$('#toast');t.innerHTML=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show')},3000)}
+function unlock(list){String(list).split(',').forEach(function(k){k=k.trim();if(!k||S.unlocked[k]||!CONCEPTS[k])return;S.unlocked[k]=1;toast('Concepto desbloqueado: <b>'+CONCEPTS[k][0]+'</b>');renderConc()})}
+function renderConc(){
+  var n=Object.keys(S.unlocked).length;$('#cCount').textContent=n+'/'+CKEYS.length;
+  $('#dcList').innerHTML=CKEYS.map(function(k){var u=S.unlocked[k];return '<div class="dc'+(u?'':' lock')+'"><b>'+(u?CONCEPTS[k][0]:'Concepto por descubrir')+'</b><p>'+(u?CONCEPTS[k][1]:'Se desbloquea al avanzar en la sesión.')+'</p></div>'}).join('');
+}
+function updScore(){$('#cScore').textContent=S.sc.ok+'/'+S.sc.total}
+function scoreAdd(ok){S.sc.total++;if(ok)S.sc.ok++;updScore()}
+function countUp(el){
+  var to=+el.dataset.to;if(reduce){el.textContent=N(to);return}
+  var t0=performance.now();(function f(t){var k=Math.min(1,(t-t0)/1400);el.textContent=N(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0);
+}
+function markDone(el){
+  if(!el||el.classList.contains('done'))return;
+  el.classList.add('done');if(el.dataset.unlockDone)unlock(el.dataset.unlockDone);
+  updateNav();var b=$('#bNext');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse');
+}
+function isPop(e){return e.classList.contains('pop')}
+function openPop(){return $('.pop.in')}
+function slidesOf(i){return scenes[i]._steps.filter(function(e){return !isPop(e)})}
+function curSlide(){return scenes[S.cur]._steps[S.sl[S.cur]]}
+function fb(el,ok,html){el.className='fb show '+(ok?'ok':'bad');el.innerHTML='<strong>'+(ok?'Correcto. ':'Todavía no. ')+'</strong>'+html}
+
+/* ---------- reloj ---------- */
+function mmss(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
+function clockRender(){
+  var rem=Math.max(0,3600-S.t),txt=mmss(rem);if(rem>=600)txt=('0'+Math.floor(rem/60)).slice(-2)+':'+('0'+(rem%60)).slice(-2);
+  $('#clk').textContent=txt;$('#ringT').textContent=txt;
+  $('#ring').setAttribute('stroke-dashoffset',(942.5*Math.min(1,S.t/3600)).toFixed(1));
+  var em=$('#pace'),e=S.t/60,start=S.cur?CUM[S.cur-1]:0,end=CUM[S.cur];
+  if(!S.started){em.textContent='Listos para empezar';em.className=''}
+  else if(rem<=0){em.textContent='Tiempo cumplido';em.className='late'}
+  else if(e>end+.5){em.textContent='Atrasados '+Math.max(1,Math.round(e-end))+' min: aceleren';em.className='late'}
+  else if(e<start-.5){em.textContent='Adelantados '+Math.max(1,Math.round(start-e))+' min';em.className='ok'}
+  else{em.textContent='En ritmo';em.className=''}
+}
+setInterval(function(){if(S.started&&!S.paused){S.t++;clockRender()}},1000);
+window.__tick=function(s){S.t+=s;clockRender()};
+$('#bClk').onclick=function(){S.paused=!S.paused;this.textContent=S.paused?'>':'||';toast(S.paused?'Reloj en pausa':'Reloj en marcha')};
+
+/* ---------- navegación ---------- */
+var _ft=0;
+function fitSoon(){clearTimeout(_ft);_ft=setTimeout(fit,50)}
+function fit(){
+  var sc=scenes[S.cur],el=sc&&curSlide();if(!el||isPop(el))return;
+  el.style.transform='';el.style.width='';el.style.height='';el.style.transformOrigin='';el.style.marginTop='';
+  document.body.classList.remove('nos');
+  if(innerWidth<=760)return;
+  window.scrollTo(0,0);
+  var nav=$('.nav').offsetHeight,top=el.getBoundingClientRect().top,avail=innerHeight-nav-top-14,z=1,h=el.offsetHeight;
+  var big=!(el.classList.contains('ts')||el.classList.contains('cv')),zmax=big?1.4:1;
+  function apply(){el.style.width=(100/z)+'%';el.style.transform='scale('+z+')';h=el.offsetHeight}
+  if(h>avail||(big&&h<avail*.9)){
+    el.style.transformOrigin='0 0';
+    for(var k=0;k<6;k++){z=Math.max(.55,Math.min(zmax,avail/h));apply()}
+    if(h*z>avail){z=Math.max(.55,z*avail/(h*z));apply()}
+    el.style.height=(h*z)+'px';
+    if(h*z<avail*.95)el.style.marginTop=Math.round((avail-h*z)*.35)+'px';
+  }
+  if(h*z<=avail+2)document.body.classList.add('nos');
+}
+addEventListener('resize',fitSoon);
+['click','input','change'].forEach(function(t){document.addEventListener(t,fitSoon,true)});
+
+function showSlide(i,k){
+  var sc=scenes[i],el=sc._steps[k];
+  sc._steps.forEach(function(e,j){if(!isPop(e))e.classList.toggle('in',j===k)});
+  S.pos[i]=k;S.sl[i]=k;window.scrollTo(0,0);
+  if(el.dataset.unlock)unlock(el.dataset.unlock);
+  $$('.count',el).forEach(countUp);
+  el.dispatchEvent(new CustomEvent('reveal'));
+  fitSoon();
+}
+function nextIdx(i){var st=scenes[i]._steps,p=S.pos[i]+1;while(st[p]&&isPop(st[p])&&st[p].classList.contains('done'))p++;return st[p]?p:-1}
+function reveal(){
+  var i=S.cur,p=nextIdx(i);if(p<0)return false;var el=scenes[i]._steps[p];
+  if(isPop(el)){S.pos[i]=p;el.classList.add('in');document.body.classList.add('modal');var f=$('.opt',el);if(f)f.focus({preventScroll:true})}
+  else showSlide(i,p);
+  updateNav();return true;
+}
+function go(i,end){
+  if(i<0||i>=scenes.length)return;
+  S.cur=i;visited[i]=true;S.max=Math.max(S.max,i);
+  scenes.forEach(function(s,j){s.classList.toggle('active',j===i)});
+  if(end){var idx=0;scenes[i]._steps.forEach(function(e,j){if(!isPop(e))idx=j});showSlide(i,idx)}
+  else if(S.sl[i]<0)reveal();
+  else showSlide(i,S.sl[i]);
+  updHud();updateNav();clockRender();
+}
+function next(){
+  if(openPop())return;
+  if(!S.started){S.started=true}
+  var st=curSlide();
+  if(st&&st.hasAttribute('data-gate')&&!st.classList.contains('done')){toast('Completen la actividad para continuar, o usen <b>Saltar actividad</b>.');return}
+  if(!reveal()&&S.cur<scenes.length-1)go(S.cur+1);
+}
+function prev(){
+  if(openPop())return;
+  var i=S.cur,st=scenes[i]._steps,k=S.sl[i]-1;
+  while(k>=0&&isPop(st[k]))k--;
+  if(k>=0){showSlide(i,k);updateNav()}else if(i>0)go(i-1,true);
+}
+function updHud(){$$('.pill').forEach(function(b,i){b.classList.toggle('on',i===S.cur);b.classList.toggle('vis',!!visited[i])})}
+function updateNav(){
+  var i=S.cur,sc=scenes[i],sl=slidesOf(i),el=curSlide(),ci=sl.indexOf(el),b=$('#bNext');
+  var more=nextIdx(i)>=0,last=i===scenes.length-1&&!more;
+  b.textContent=last?'Reiniciar sesión':(more?'Continuar':'Siguiente capítulo');
+  b.disabled=!!openPop();
+  $('#bPrev').disabled=(i===0&&ci<=0);
+  $('#bSkip').hidden=!(el&&el.hasAttribute('data-gate')&&!el.classList.contains('done'));
+  var dots='';for(var d=0;d<sl.length;d++)dots+='<i'+(d<=ci?' class="on"':'')+'></i>';
+  $('#prog').innerHTML='<span class="pt">'+(i===0?'Bienvenida':i+'. '+sc.dataset.name)+'</span><div class="dots">'+dots+'</div>';
+}
+function closePop(p){p.classList.remove('in');document.body.classList.remove('modal');markDone(p);$('#bNext').focus({preventScroll:true});if(/^z\d/.test(p.id))reveal()}
+$$('.pop[id^="z"] .go').forEach(function(g){g.textContent=g.closest('.pop').id==='z5'?'Ver resultado':'Siguiente pregunta'});
+function skipPop(p){if(p.dataset.unlock)unlock(p.dataset.unlock);closePop(p)}
+
+var FREE=/libre/.test(location.search);
+scenes.forEach(function(s,i){
+  var b=document.createElement('button');b.type='button';b.className='pill';b.setAttribute('aria-label','Capítulo '+i+': '+s.dataset.name);
+  b.innerHTML='<b>'+i+'</b><span>'+s.dataset.short+'</span>';
+  b.onclick=function(){if(openPop())return;if(i>S.max&&!FREE){toast('Avancen en orden: cada capítulo usa lo que decidieron antes.');return}go(i)};
+  $('#pills').appendChild(b);
+});
+$('#bNext').onclick=function(){if(S.cur===scenes.length-1&&nextIdx(S.cur)<0){location.reload();return}next()};
+$('#bPrev').onclick=prev;
+$('#bSkip').onclick=function(){var el=curSlide();if(el&&el._skip){el._skip();markDone(el)}};
+
+function drawer(){var d=$('#dConc');return function(force){var o=force===undefined?!d.classList.contains('open'):force;d.classList.toggle('open',o)}}
+var tConc=drawer();
+$('#bConc').onclick=function(){tConc()};
+$('#bScore').onclick=function(){toast('Aciertos a la primera: <b>'+S.sc.ok+' de '+S.sc.total+'</b> preguntas respondidas')};
+$$('[data-close]').forEach(function(b){b.onclick=function(){tConc(false)}});
+document.addEventListener('keydown',function(e){
+  var t=e.target&&e.target.tagName;if(/INPUT|TEXTAREA|SELECT/.test(t))return;
+  if(e.key==='ArrowRight'){next()}
+  else if(e.key==='ArrowLeft'){prev()}
+  else if(e.key==='c'||e.key==='C'){tConc()}
+  else if(e.key===' '&&e.target===document.body){e.preventDefault();next()}
+  else if(e.key==='Escape'){tConc(false)}
+});
+
+/* ---------- preguntas emergentes ---------- */
+document.addEventListener('click',function(e){
+  var skip=e.target.closest('.skip');if(skip){skipPop(skip.closest('.pop'));return}
+  var go_=e.target.closest('.pop .go');if(go_){closePop(go_.closest('.pop'));return}
+  var opt=e.target.closest('.pop .opt');if(!opt||opt.disabled)return;
+  var pop=opt.closest('.pop'),k=opt.dataset.k,cor=pop.dataset.correct,f=$('.fb',pop);
+  if(!pop._first){pop._first=1;scoreAdd(k===cor)}
+  var good=k===cor;opt.classList.add(good?'ok':'bad');
+  f.className='fb show '+(good?'ok':'bad');f.innerHTML='<strong>'+(good?'Correcto. ':'Todavía no. ')+'</strong>'+opt.dataset.fb;
+  if(good){$$('.opt',pop).forEach(function(o){if(o!==opt)o.disabled=true});var g=$('.go',pop);g.disabled=false;g.focus({preventScroll:true})}
+});
+
+/* ---------- clasificador genérico ---------- */
+function buildCl(host,rows,gate){
+  host.innerHTML=rows.map(function(r,ri){return '<div class="cl-row" data-r="'+ri+'"><div class="cl-q">'+(r.q?'<q>'+r.q+'</q>':'')+(r.s?'<small>'+r.s+'</small>':'')+'</div><div class="cl-btns">'+r.o.map(function(o,oi){return '<button type="button" data-o="'+oi+'"'+(r.hat?' class="hbtn"':'')+'>'+o+'</button>'}).join('')+'</div><div class="cl-fb"></div></div>'}).join('');
+  host.addEventListener('click',function(e){
+    var b=e.target.closest('.cl-btns button');if(!b)return;var row=b.closest('.cl-row');if(row.classList.contains('done'))return;
+    var r=rows[+row.dataset.r],oi=+b.dataset.o,f=$('.cl-fb',row);
+    if(!row._f){row._f=1;scoreAdd(oi===r.c)}
+    if(oi===r.c){b.classList.add('ok');row.classList.remove('wr');row.classList.add('done');f.innerHTML='<strong>Correcto. </strong>'+r.ok;
+      if($$('.cl-row',host).every(function(x){return x.classList.contains('done')}))markDone(gate)}
+    else{b.classList.add('bad');row.classList.add('wr');f.innerHTML=r.h}
+  });
+  gate._skip=function(){$$('.cl-row',host).forEach(function(row,ri){if(row.classList.contains('done'))return;$$('.cl-btns button',row)[rows[ri].c].classList.add('ok');row.classList.add('done');$('.cl-fb',row).innerHTML='<strong>Correcto. </strong>'+rows[ri].ok})};
+}
+
+/* ================= CAPÍTULO 0 ================= */
+(function(){
+  var dm=$('#dm'),h='',seq=[],i,seed=7;
+  for(i=0;i<270;i++)seq.push(i);
+  for(i=269;i>0;i--){seed=(seed*9301+49297)%233280;var j=Math.floor(seed/233280*(i+1)),t=seq[i];seq[i]=seq[j];seq[j]=t}
+  var lit={};seq.slice(0,210).forEach(function(v,k){lit[v]=k});
+  for(i=0;i<270;i++)h+='<i'+(lit[i]!=null?' class="l" style="--d:'+(lit[i]*9)+'"':'')+'></i>';
+  dm.innerHTML=h;
+  $('#figs').addEventListener('reveal',function(){dm.classList.remove('on');setTimeout(function(){dm.classList.add('on')},500)});
+
+  var V=[['Copiar el marketplace de CampoDirecto en 90 días','copiar'],['Recortar costos y personal para proteger el margen','recortar'],['Un portafolio de pilotos creativos con aliados','cartera'],['Esperar unos meses a ver qué hace CampoDirecto','esperar']];
+  $('#vote').innerHTML=V.map(function(v,k){return '<button type="button" class="opt" data-k="'+v[1]+'"><span class="k">'+'ABCD'[k]+'</span><span>'+v[0]+'</span></button>'}).join('');
+  $('#vote').addEventListener('click',function(e){var b=e.target.closest('.opt');if(!b)return;$$('.opt',this).forEach(function(o){o.classList.toggle('sel',o===b)});S.vote0=b.dataset.k;S.vote0t=$('span:last-child',b).textContent;markDone($('#junta'))});
+  $('#junta')._skip=function(){S.vote0='cartera';S.vote0t=V[2][0]};
+  $('#route').innerHTML=scenes.slice(1).map(function(s){return '<span>'+s.dataset.name+'<em>'+s.dataset.min+' min</em></span>'}).join('');
+})();
+
+/* ================= CAPÍTULO 1 ================= */
+buildCl($('#cl1'),[
+ {q:'Pido el jueves y no sé si el viernes me llega. A veces cierro la tienda a mediodía esperando el camión.',s:'Don Hernán, tendero en Armenia',o:['Un camión más grande','Saber a tiempo si su pedido está confirmado','Precios más bajos'],c:1,ok:'Su problema es la incertidumbre, no el tamaño del camión ni el precio.',h:'Probemos otra lectura: ¿qué le quita el sueño, el camión o no saber si llega?'},
+ {q:'Me dan 30 días, pero tengo que ir a una oficina a que me aprueben. CampoDirecto me lo da por el celular.',s:'Doña Marleny, minimercado en Pereira',o:['Más descuentos por volumen','Crédito más largo y sin trámites presenciales','Facturas impresas más claras'],c:1,ok:'Pide plazo y comodidad. El descuento no la hace ir menos a la oficina.',h:'Fíjense en lo que dice del trámite: ¿qué le pesa más, el precio o el recorrido?'},
+ {q:'Mis clientes preguntan de qué finca viene el producto y yo no sé qué responder.',s:'Camilo, dueño de un restaurante',o:['Una prueba de origen que pueda mostrar','Una entrega más temprana','Un catálogo más grande'],c:0,ok:'La necesidad es poder contar una historia verificable a sus propios clientes.',h:'Piensen en lo que Camilo necesita decirle a su cliente final.'},
+ {q:'Para dar un descuento pequeño necesito cinco aprobaciones y se me enfría el cliente. Además digito todo dos veces.',s:'Luis, vendedor de ruta de AgroAndes',o:['Autonomía y menos digitación','Una comisión mayor','Más visitas por semana'],c:0,ok:'Quiere decidir en el momento y dejar de perder tiempo en trámites internos.',h:'¿Qué le impide cerrar ventas: el incentivo o los pasos internos?'}
+],$('#s1b'));
+
+/* ================= CAPÍTULO 2 ================= */
+(function(){
+  var R=[
+   ['¿Cómo lanzamos una app de pedidos mejor que la de CampoDirecto?',0,'Ya decidió la solución (una app) y no menciona a ningún usuario. Además, la app de 2024 solo alcanzó 9 % de adopción.'],
+   ['¿Cómo ser una empresa más innovadora?',0,'Es demasiado amplio: no hay usuario, necesidad ni evidencia, así que cualquier idea parece válida.'],
+   ['¿Cómo podríamos darle a una tienda certeza sobre su pedido y su crédito, sin trámites presenciales y sin sumar costo a la ruta?',1,'Tiene usuario (la tienda), necesidad con evidencia (certeza y crédito sin trámites), una restricción (sin sumar costo) y deja muchas soluciones abiertas.'],
+   ['¿Cómo bajamos los precios para igualar a CampoDirecto?',0,'Ninguna de las cuatro voces se quejó del precio. Es una solución disfrazada de reto.'],
+   ['¿Cómo recuperamos las 210 tiendas que se fueron?',0,'Es una meta, no un reto centrado en una persona. No dice qué necesitan esas tiendas.']
+  ];
+  var host=$('#retos');
+  host.innerHTML=R.map(function(r,i){return '<button type="button" class="tc" data-i="'+i+'"><b>'+r[0]+'</b></button>'}).join('');
+  var f=$('#retoFb'),gate=$('#s2b');
+  host.addEventListener('click',function(e){
+    var b=e.target.closest('.tc');if(!b||b.disabled||gate.classList.contains('done'))return;var r=R[+b.dataset.i];
+    if(!b._f){b._f=1;if(!host._first){host._first=1;scoreAdd(!!r[1])}}
+    if(r[1]){b.classList.add('ok');$$('.tc',host).forEach(function(x){if(x!==b)x.disabled=true});S.reto=r[0];fb(f,true,r[2]);markDone(gate)}
+    else{b.classList.add('bad');fb(f,false,r[2])}
+  });
+  gate._skip=function(){var b=$$('.tc',host)[2];b.classList.add('ok');$$('.tc',host).forEach(function(x){if(x!==b)x.disabled=true});S.reto=R[2][0];fb(f,true,R[2][2])};
+})();
+
+/* ================= CAPÍTULO 3 ================= */
+(function(){
+  /* nueve puntos */
+  var svg=$('#nd'),U=64,X=function(c){return 150+U*c},Y=function(r){return 86+U*r},NS='http://www.w3.org/2000/svg';
+  var verts=[],won=false,hover=null,SOLV=[[0,0],[3,0],[0,3],[0,0],[2,2]];
+  function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
+  function covered(a,b){
+    var res=[];for(var c=0;c<3;c++)for(var r=0;r<3;r++){
+      var cr=(b[0]-a[0])*(r-a[1])-(b[1]-a[1])*(c-a[0]);
+      if(cr===0&&c>=Math.min(a[0],b[0])&&c<=Math.max(a[0],b[0])&&r>=Math.min(a[1],b[1])&&r<=Math.max(a[1],b[1]))res.push(c+','+r)}
+    return res}
+  function cov(){var s={};for(var i=1;i<verts.length;i++)covered(verts[i-1],verts[i]).forEach(function(k){s[k]=1});return s}
+  function render(){
+    svg.innerHTML='';
+    for(var c=-2;c<=6;c++)for(var r=-1;r<=4;r++)if(!(c>=0&&c<=2&&r>=0&&r<=2))el('circle',{cx:X(c),cy:Y(r),r:2.2,fill:'#C3CCDA'});
+    var cv=cov(),n=Object.keys(cv).length;
+    for(var i=1;i<verts.length;i++)el('line',{class:'seg',x1:X(verts[i-1][0]),y1:Y(verts[i-1][1]),x2:X(verts[i][0]),y2:Y(verts[i][1])});
+    if(verts.length&&hover&&verts.length-1<4&&!won)el('line',{class:'prev',x1:X(verts[verts.length-1][0]),y1:Y(verts[verts.length-1][1]),x2:X(hover[0]),y2:Y(hover[1])});
+    for(c=0;c<3;c++)for(r=0;r<3;r++)el('circle',{class:'dot'+(cv[c+','+r]?' hit':''),cx:X(c),cy:Y(r),r:8});
+    verts.forEach(function(v){el('circle',{class:'vtx',cx:X(v[0]),cy:Y(v[1]),r:6})});
+    if(hover&&!won)el('circle',{class:'cur',cx:X(hover[0]),cy:Y(hover[1]),r:11});
+    $('#ndSt').textContent='Líneas '+Math.max(0,verts.length-1)+'/4, puntos cubiertos '+n+'/9';
+    return n}
+  function snap(ev){
+    var pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;var p=pt.matrixTransform(svg.getScreenCTM().inverse());
+    var c=Math.round((p.x-150)/U),r=Math.round((p.y-86)/U);
+    if(c<-2||c>6||r<-1||r>4)return null;return [c,r]}
+  var f=$('#ndFb'),gate=$('#s3a');
+  svg.addEventListener('pointermove',function(e){if(e.pointerType==='touch')return;var s=snap(e);if(!hover||!s||hover[0]!==s[0]||hover[1]!==s[1]){hover=s;render()}});
+  svg.addEventListener('pointerleave',function(){hover=null;render()});
+  svg.addEventListener('click',function(e){
+    if(won)return;var s=snap(e);if(!s)return;
+    var last=verts[verts.length-1];if(last&&last[0]===s[0]&&last[1]===s[1])return;
+    if(verts.length-1>=4){fb(f,false,'Ya usaron las cuatro líneas. Reinicien para intentar otra ruta.');return}
+    verts.push(s);var n=render();
+    if(n===9){won=true;if(!gate._f){gate._f=1;scoreAdd(true)}fb(f,true,'Las líneas se salieron del cuadro. Nadie decía que había que quedarse adentro: era una suposición, no una regla. En AgroAndes pasa igual con "un distribuidor solo vende y entrega".');markDone(gate)}
+    else if(verts.length-1===4){if(!gate._f){gate._f=1;scoreAdd(false)}fb(f,false,'Con cuatro líneas cubrieron '+n+' de 9 puntos. Pista: las líneas pueden extenderse más allá de los puntos.')}
+    else $('#ndFb').className='fb'});
+  $('#ndReset').onclick=function(){verts=[];won=false;f.className='fb';render()};
+  function showSol(){
+    won=true;verts=SOLV.slice();render();var path=el('polyline',{class:'sol',points:SOLV.map(function(v){return X(v[0])+','+Y(v[1])}).join(' ')});
+    try{var L=path.getTotalLength();path.style.strokeDasharray=L;path.style.strokeDashoffset=L;path.getBoundingClientRect();path.style.transition='stroke-dashoffset 1.6s ease';path.style.strokeDashoffset=0}catch(x){}
+    fb(f,true,'La clave era salirse de la cuadrícula. La restricción de "quedarse adentro" nadie la había puesto.');markDone(gate)}
+  $('#ndShow').onclick=function(){if(!gate._f){gate._f=1;scoreAdd(false)}showSol()};
+  gate._skip=function(){showSol()};
+  $('#s3a').addEventListener('reveal',function(){render()});
+  render();
+
+  /* inverso */
+  var FL=[
+   ['Hacer que el tendero llame para saber si su pedido llegó','Confirmar el estado del pedido sin que tenga que llamar','Hoy: entrega en 48 h y sin aviso'],
+   ['Exigir una visita a la oficina para aprobar el crédito','Crédito aprobado en el celular con una app aliada','Hoy: aprobación presencial a 30 días'],
+   ['Esconder de qué finca viene cada producto','Código QR de origen por lote','Hoy: sin trazabilidad'],
+   ['Pedir cinco aprobaciones para un descuento pequeño','Descuentos pre-aprobados por regla','Hoy: 5 niveles de aprobación'],
+   ['Dejar que el producto se dañe en el camino','Sensores de temperatura en la cadena de frío','Hoy: 11 % de merma frente a 4 %'],
+   ['Enterarnos de lo que pasa nueve días tarde','Tablero diario de ventas y mermas','Hoy: reporte a 9 días']
+  ];
+  var fh=$('#flips');
+  fh.innerHTML=FL.map(function(c,i){return '<button type="button" class="flip" data-i="'+i+'" aria-label="Voltear tarjeta '+(i+1)+'"><span class="in"><span class="f"><b>'+c[0]+'</b><span>Voltear</span></span><span class="b"><b>'+c[1]+'</b><span>'+c[2]+'</span></span></span></button>'}).join('');
+  var g2=$('#s3b');
+  function flipCount(){var n=$$('.flip.fl',fh).length;$('#flipSt').textContent='Tarjetas volteadas: '+n+'/6';if(n===6)markDone(g2)}
+  fh.addEventListener('click',function(e){var b=e.target.closest('.flip');if(!b)return;b.classList.add('fl');flipCount()});
+  g2._skip=function(){$$('.flip',fh).forEach(function(b){b.classList.add('fl')});flipCount()};
+
+  /* sombreros */
+  var H=[['Blanco','Datos','#FFFFFF'],['Rojo','Emociones','#E5484D'],['Negro','Riesgos','#1B1B1B'],['Amarillo','Beneficios','#FFD23F'],['Verde','Ideas nuevas','#2FBF8F'],['Azul','Proceso','#3B82F6']];
+  $('#hatLeg').innerHTML=H.map(function(h){return '<span class="hat"><i style="background:'+h[2]+'"></i>'+h[0]+': '+h[1].toLowerCase()+'</span>'}).join('');
+  var ho=H.map(function(h){return '<i style="background:'+h[2]+'"></i>'+h[0]});
+  buildCl($('#cl3'),[
+   {q:'Hoy el 41 % de los pedidos ya llega por WhatsApp.',o:ho,hat:1,c:0,ok:'Es un hecho verificable: sombrero blanco.',h:'Eso es un dato, no una opinión ni una idea.'},
+   {q:'Los tenderos se sentirán escuchados y menos solos frente a la competencia.',o:ho,hat:1,c:1,ok:'Habla de sensaciones: sombrero rojo.',h:'Piensen en lo que sentirían las personas, sin justificarlo con datos.'},
+   {q:'Si el bot falla un viernes, perdemos la confianza que queremos ganar.',o:ho,hat:1,c:2,ok:'Anticipa un riesgo: sombrero negro.',h:'Señala algo que podría salir mal.'},
+   {q:'Reduciría la digitación y acortaría la confirmación de horas a minutos.',o:ho,hat:1,c:3,ok:'Valor y beneficios: sombrero amarillo.',h:'Enumera lo que se gana, no lo que se teme.'},
+   {q:'¿Y si el tendero pudiera pedir enviando una nota de voz?',o:ho,hat:1,c:4,ok:'Propone algo nuevo: sombrero verde.',h:'Es una posibilidad que aún no existe.'},
+   {q:'Probemos con 20 tiendas cuatro semanas y decidamos con una métrica fijada de antemano.',o:ho,hat:1,c:5,ok:'Organiza el trabajo y el siguiente paso: sombrero azul.',h:'No evalúa la idea: ordena cómo seguir.'}
+  ],$('#s3c'));
+  $('#cl3').style.gridTemplateColumns='repeat(2,minmax(0,1fr))';
+})();
+
+/* ================= CAPÍTULO 4 ================= */
+var IDEAS=[
+ {id:'i1',n:'Bot de pedidos por WhatsApp',d:'Pedir y confirmar en minutos, sin app nueva.',c:120,D:5,F:4,V:4,pb:9,t:'cliente'},
+ {id:'i2',n:'Fiado digital a 45 días',d:'Crédito aprobado en el celular con una fintech aliada.',c:90,D:5,F:4,V:3,pb:14,t:'cliente'},
+ {id:'i3',n:'Sensores en la cadena de frío',d:'Temperatura en tiempo real en los 48 camiones.',c:260,D:3,F:4,V:3,pb:22,t:'operación'},
+ {id:'i4',n:'QR de origen por lote',d:'El tendero muestra de qué finca viene su producto.',c:180,D:4,F:3,V:4,pb:16,t:'cliente'},
+ {id:'i5',n:'Marketplace propio (copiar a CampoDirecto)',d:'Plataforma completa en 90 días.',c:900,D:3,F:1,V:1,pb:40,t:'cliente'},
+ {id:'i6',n:'Descuentos pre-aprobados',d:'El vendedor decide dentro de reglas, sin cinco aprobaciones.',c:30,D:4,F:5,V:5,pb:3,t:'operación'},
+ {id:'i7',n:'Tablero diario de ventas y mermas',d:'Del reporte de nueve días a datos cada mañana.',c:60,D:3,F:5,V:5,pb:6,t:'operación'},
+ {id:'i8',n:'Laboratorio de pilotos con la universidad',d:'Cada mes, un piloto con estudiantes y datos reales.',c:70,D:3,F:4,V:4,pb:16,t:'cultura'},
+ {id:'i9',n:'Reducir 60 cargos',d:'Recorte de personal para proteger el margen.',c:0,D:1,F:4,V:3,pb:2,t:'operación',viol:1}
+];
+var IDX={};IDEAS.forEach(function(x){IDX[x.id]=x});
+var BUDGET=1200;
+(function(){
+  /* aliados */
+  var AL=[['u','Universidad aliada','Semilleros y laboratorio de pilotos'],['g','Gobernación','Programas de desarrollo rural'],['f','App de crédito','Fintech con aprobación en el celular'],['c','Cooperativas de productores','Oferta agrupada y fincas registradas'],['r','Equipo de ruta','Conoce a cada tendero por su nombre']];
+  var GP=[['g1','Frío sin monitoreo','48 camiones sin sensores'],['g2','Origen invisible','Sin trazabilidad por lote'],['g3','Crédito con trámite','30 días y aprobación en oficina'],['g4','Intermediarios','140 proveedores sin trato directo'],['g5','Datos aislados','Equipo de datos separado de la ruta'],['g6','Miedo a errar','Cultura que castiga el error']];
+  var OKP={'u|g1':'Ingeniería prototipa los sensores y los instala en pocos camiones antes de comprar 48.','u|g2':'Estudiantes de sistemas montan el QR por lote con datos de los proveedores.','u|g5':'Un semillero de analítica trabaja con ruta y ventas sobre datos reales.','g|g4':'Los programas rurales conectan con productores y reducen intermediarios.','f|g3':'La fintech aprueba el crédito en el celular; AgroAndes no tiene que construirla.','c|g4':'Las cooperativas agrupan la oferta y permiten comprar sin intermediarios.','c|g2':'Las cooperativas ya registran fincas y lotes: son la fuente natural del origen.','r|g6':'Quien conoce a cada tendero lidera pilotos y legitima probar y equivocarse.','r|g5':'La ruta lleva a ventas y datos lo que ve en cada tienda.'};
+  var svg=$('#eco'),NS='http://www.w3.org/2000/svg',sel=null,h='';
+  AL.forEach(function(a,i){var y=8+i*64;h+='<g class="nd2 al" data-a="'+a[0]+'" tabindex="0" role="button" aria-label="Aliado '+a[1]+'"><rect x="14" y="'+y+'" width="240" height="46" rx="8"/><text class="t1" x="26" y="'+(y+21)+'">'+a[1]+'</text><text class="t2" x="26" y="'+(y+37)+'">'+a[2]+'</text></g>'});
+  GP.forEach(function(g,i){var y=4+i*56;h+='<g class="nd2 gp" data-g="'+g[0]+'" tabindex="0" role="button" aria-label="Brecha '+g[1]+'"><rect x="506" y="'+y+'" width="240" height="42" rx="8"/><text class="t1" x="518" y="'+(y+19)+'">'+g[1]+'</text><text class="t2" x="518" y="'+(y+34)+'">'+g[2]+'</text></g>'});
+  h+='<text class="lbl" x="14" y="342">Aliados</text><text class="lbl" x="506" y="342">Brechas del caso</text>';
+  svg.innerHTML=h;
+  var gate=$('#s4a'),st=$('#ecoSt'),links={};
+  function count(){var c=0;AL.forEach(function(a){if(links[a[0]])c++});return c}
+  function link(a,g){
+    var k=a+'|'+g;if(links[a]&&links[a][g])return;links[a]=links[a]||{};links[a][g]=1;S.links.push(k);
+    var ai=AL.map(function(x){return x[0]}).indexOf(a),gi=GP.map(function(x){return x[0]}).indexOf(g);
+    var y1=8+ai*64+23,y2=4+gi*56+21;
+    var p=document.createElementNS(NS,'path');p.setAttribute('class','lk');p.setAttribute('d','M254,'+y1+' C380,'+y1+' 380,'+y2+' 506,'+y2);svg.insertBefore(p,svg.firstChild);
+    var L=300;try{L=p.getTotalLength()}catch(x){}p.style.setProperty('--len',L);
+    $('.al[data-a="'+a+'"]',svg).classList.add('ok');$('.gp[data-g="'+g+'"]',svg).classList.add('ok');
+    st.innerHTML=OKP[k]+' <b>Aliados conectados: '+count()+'/5</b>';
+    if(count()===5)markDone(gate)}
+  function act(t){
+    var al=t.closest('.al'),gp=t.closest('.gp');
+    if(al){sel=al.dataset.a;$$('.al',svg).forEach(function(x){x.classList.toggle('sel',x===al)});st.textContent='Ahora elijan una brecha que '+AL.filter(function(x){return x[0]===sel})[0][1]+' pueda ayudar a cerrar.';return}
+    if(gp){if(!sel){st.textContent='Primero elijan un aliado a la izquierda.';return}
+      var k=sel+'|'+gp.dataset.g;
+      if(OKP[k]){if(!gate._f){gate._f=1;scoreAdd(true)}link(sel,gp.dataset.g)}
+      else{if(!gate._f){gate._f=1;scoreAdd(false)}st.textContent='Ese aliado no tiene una capacidad directa para esa brecha. Busquen una relación más concreta.'}}}
+  svg.addEventListener('click',function(e){act(e.target)});
+  svg.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();act(e.target)}});
+  gate._skip=function(){['u|g1','g|g4','f|g3','c|g4','r|g6'].forEach(function(k){var p=k.split('|');link(p[0],p[1])})};
+})();
+
+/* cartera */
+function evalPort(ids){
+  var s=ids.map(function(i){return IDX[i]}),cost=0,pw=0,tags={};
+  s.forEach(function(x){cost+=x.c;pw+=x.c*x.pb;tags[x.t]=1});
+  var avg=cost>0?pw/cost:(s.length?s.reduce(function(a,x){return a+x.pb},0)/s.length:0);
+  var chk=[
+   ['Entre 3 y 5 ideas',s.length>=3&&s.length<=5],
+   ['Compromete como máximo 70 % del presupuesto (reserva para escalar)',cost<=BUDGET*.7],
+   ['Sin despidos masivos',!s.some(function(x){return x.viol})],
+   ['Todas pasan el triple criterio (deseable, factible y viable de 3 o más)',s.length>0&&s.every(function(x){return x.D>=3&&x.F>=3&&x.V>=3})],
+   ['Retorno ponderado de 24 meses o menos',s.length>0&&avg<=24],
+   ['Atiende al cliente y mejora la operación',!!(tags['cliente']&&tags['operación'])]
+  ];
+  return {s:s,cost:cost,avg:avg,chk:chk,ok:chk.every(function(c){return c[1]})};
+}
+(function(){
+  var host=$('#ideas'),side=$('#pfSide'),gate=$('#s4b'),sel=[];
+  host.innerHTML='<p class="small" style="grid-column:1/-1;margin:0">D deseable, F factible, V viable, de 1 a 5. Elijan entre 3 y 5 ideas.</p>'+IDEAS.map(function(x){return '<button type="button" class="idea'+(x.viol?' viol':'')+'" data-i="'+x.id+'" aria-pressed="false"><b>'+x.n+'</b><p>'+x.d+'</p><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tg '+x.t+'">'+x.t+'</span><span class="tri">D'+x.D+'  F'+x.F+'  V'+x.V+'</span></div><div class="mt"><span>'+(x.c?'COP '+N(x.c)+' M':'Sin inversión')+'</span><span>retorno en '+x.pb+' meses</span></div></button>'}).join('');
+  function render(){
+    var e=evalPort(sel),pct=Math.min(100,e.cost/BUDGET*100);
+    $$('.idea',host).forEach(function(b){var on=sel.indexOf(b.dataset.i)>=0;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on)});
+    side.innerHTML='<p style="font-weight:700">Su cartera: '+sel.length+' '+(sel.length===1?'idea':'ideas')+'</p><div class="thermo'+(e.cost>BUDGET*.7?' over':'')+'"><div style="width:'+pct+'%"></div><i style="position:absolute;left:70%;top:0;bottom:0;border-left:2px dashed #101A2E"></i><span>COP '+N(e.cost)+' M de '+N(BUDGET)+' M</span></div><p class="small">Línea punteada: 70 % del presupuesto. Retorno ponderado: '+(sel.length?e.avg.toFixed(1).replace('.',',')+' meses':'sin datos')+'.</p><ul class="chk">'+e.chk.map(function(c){return '<li class="'+(c[1]?'ok':(sel.length?'no':''))+'">'+c[0]+'</li>'}).join('')+'</ul><button class="btn" id="pfOk" type="button"'+(e.ok?'':' disabled')+'>Confirmar cartera</button>';
+  }
+  host.addEventListener('click',function(ev){
+    var b=ev.target.closest('.idea');if(!b||gate.classList.contains('done'))return;var id=b.dataset.i,k=sel.indexOf(id);
+    if(k>=0)sel.splice(k,1);else{if(sel.length>=5){toast('Una cartera enfocada tiene máximo 5 ideas.');return}sel.push(id)}
+    render()});
+  side.addEventListener('click',function(ev){
+    if(!ev.target.closest('#pfOk')||gate.classList.contains('done'))return;var e=evalPort(sel);if(!e.ok)return;
+    S.port=sel.slice();setAncla();if(!gate._f){gate._f=1;scoreAdd(true)}markDone(gate);$$('.idea',host).forEach(function(b){b.disabled=true});this.innerHTML=this.innerHTML+'<div class="fb show ok" style="margin-top:10px"><strong>Cartera confirmada. </strong>Cumple las seis reglas de la junta.</div>'});
+  function setAncla(){var s=S.port.map(function(i){return IDX[i]}).sort(function(a,b){return (b.D+b.F+b.V)-(a.D+a.F+a.V)||a.pb-b.pb});S.ancla=s[0]}
+  gate._skip=function(){if(!S.port){sel=['i1','i2','i6','i7','i8'];S.port=sel.slice();setAncla();render();$$('.idea',host).forEach(function(b){b.disabled=true})}};
+  render();
+
+  /* resumen de decisión */
+  $('#s4c').addEventListener('reveal',function(){
+    var e=evalPort(S.port||[]),out=IDEAS.filter(function(x){return (S.port||[]).indexOf(x.id)<0});
+    $('#inList').innerHTML=e.s.map(function(x){return '<div class="inrow"><b>'+x.n+(S.ancla&&S.ancla.id===x.id?' (idea ancla)':'')+'</b><span>COP '+N(x.c)+' M</span></div>'}).join('')+'<p class="small">Total COP '+N(e.cost)+' M ('+Math.round(e.cost/BUDGET*100)+' % del presupuesto), retorno ponderado de '+e.avg.toFixed(1).replace('.',',')+' meses.</p>';
+    function why(x){
+      if(x.id==='i5')return 'Cuesta COP 900 M (75 % del presupuesto), no pasa viable ni factible y su retorno llega a 40 meses, fuera de los 24 de la junta.';
+      if(x.viol)return 'Rompe la regla de no despidos masivos y no responde a lo que piden los tenderos.';
+      if(!(x.D>=3&&x.F>=3&&x.V>=3))return 'No pasa el triple criterio.';
+      return 'Se aplaza a una segunda ola: cuesta COP '+N(x.c)+' M con retorno a '+x.pb+' meses, y la cartera actual ya cubre las reglas de la junta.'}
+    $('#outList').innerHTML=out.map(function(x){return '<div class="drow"><b>'+x.n+'</b><span>'+why(x)+'</span></div>'}).join('')
+  });
+})();
+
+/* ================= CAPÍTULO 5 ================= */
+(function(){
+  var NS='http://www.w3.org/2000/svg',svg=$('#chart'),cyc=$('#cyc');
+  var X=function(v){return 56+v/600*470},Y=function(u){return 250-u*2.2};
+  function render(){
+    var n=+cyc.value;$('#cycO').textContent=n;
+    var h='';[0,25,50,75,100].forEach(function(u){h+='<line class="ax" x1="56" x2="526" y1="'+Y(u)+'" y2="'+Y(u)+'"/><text x="48" y="'+(Y(u)+4)+'" text-anchor="end">'+u+' %</text>'});
+    [0,200,400,600].forEach(function(v){h+='<text x="'+X(v)+'" y="272" text-anchor="middle">'+v+'</text>'});
+    h+='<text x="291" y="292" text-anchor="middle">Gasto acumulado, millones COP</text><text x="8" y="22">Incertidumbre sobre si funciona</text>';
+    h+='<polyline class="la" points="'+X(0)+','+Y(100)+' '+X(600)+','+Y(100)+'"/><circle class="mk" cx="'+X(600)+'" cy="'+Y(100)+'" r="7"/><text x="'+(X(600)-8)+'" y="'+(Y(100)-12)+'" text-anchor="end">App completa: recién aquí se sabe</text>';
+    var pts=[];for(var k=0;k<=n;k++)pts.push(X(30*k)+','+Y(100*Math.pow(.65,k)));
+    h+='<polyline class="lb" points="'+pts.join(' ')+'"/><circle class="mk" cx="'+X(30*n)+'" cy="'+Y(100*Math.pow(.65,n))+'" r="7"/>';
+    svg.innerHTML=h;
+    var u=100*Math.pow(.65,n);
+    $('#cycFb').innerHTML='Con <b>'+n+'</b> '+(n===1?'ciclo':'ciclos')+' gastan COP <b>'+(30*n)+' M</b> y la incertidumbre baja de 100 % a <b>'+u.toFixed(0)+' %</b>. La app completa gasta 600 M antes de aprender algo.'+(n>=6?' Después de cierto punto cada ciclo aporta poco: decidan cuándo dejar de probar.':'')}
+  cyc.addEventListener('input',render);render();
+
+  /* prototipo */
+  var T=[
+   ['Desarrollar el sistema completo','Seis meses de desarrollo y lanzamiento a toda la ruta.','COP 600 M, 6 meses',0,'Repite el error de 2024: toda la inversión antes de aprender nada. Si falla, ya no hay marcha atrás.'],
+   ['Video de demostración','Un video atractivo de cómo funcionaría la solución.','COP 15 M, 2 semanas',0,'Mide aplausos, no comportamiento. Nadie cambia un hábito por ver un video.'],
+   ['Encuesta de intención a 300 tenderos','Preguntar si usarían la solución.','COP 10 M, 3 semanas',0,'Dice lo que la gente cree que haría, no lo que hace. La app de 2024 también pareció buena idea.'],
+   ['Versión manual con 20 tiendas','Una persona del equipo hace a mano lo que luego haría el sistema.','COP 8 M, 10 días',1,'Con 20 tiendas reales y un servicio manual se observa comportamiento verdadero, barato y rápido. Es el "mago de Oz": el usuario cree que es automático.']
+  ];
+  var th=$('#tech');th.innerHTML=T.map(function(t,i){return '<button type="button" class="tc" data-i="'+i+'"><b>'+t[0]+'</b><p>'+t[1]+'</p><span class="cost">'+t[2]+'</span></button>'}).join('');
+  var gate=$('#s5b'),f=$('#techFb');
+  $('#s5b').addEventListener('reveal',function(){$('#anclaN').textContent=S.ancla?S.ancla.n.toLowerCase().replace('copiar a campodirecto','copiar'):'la idea elegida'});
+  th.addEventListener('click',function(e){
+    var b=e.target.closest('.tc');if(!b||b.disabled||gate.classList.contains('done'))return;var t=T[+b.dataset.i];
+    if(!th._first){th._first=1;scoreAdd(!!t[3])}
+    if(t[3]){b.classList.add('ok');$$('.tc',th).forEach(function(x){if(x!==b)x.disabled=true});S.proto=t;fb(f,true,t[4]);markDone(gate)}
+    else{b.classList.add('bad');fb(f,false,t[4])}});
+  gate._skip=function(){var b=$$('.tc',th)[3];b.classList.add('ok');$$('.tc',th).forEach(function(x){if(x!==b)x.disabled=true});S.proto=T[3];fb(f,true,T[3][4])};
+})();
+
+(function(){
+  var M=[
+   ['Descargas o registros','Cuántas personas se registran.',0,'Registrarse es fácil y no prueba que vuelvan. La app de 2024 también tuvo registros.'],
+   ['Tiendas que vuelven a usar la solución por su cuenta','Comportamiento repetido sin que nadie se lo pida.',1,'Es conducta observable, repetida y que no depende de nuestra insistencia.'],
+   ['Satisfacción declarada','Calificación en una encuesta final.',0,'Es opinión, no hábito: la gente dice que sí por amabilidad.'],
+   ['Menciones positivas en redes','Comentarios favorables en redes sociales.',0,'Mide ruido, no uso real en las tiendas.']
+  ];
+  var mh=$('#mets'),thr=$('#thr'),btn=$('#declare'),f=$('#metFb'),gate=$('#s5c');
+  mh.innerHTML=M.map(function(m,i){return '<button type="button" class="opt" data-i="'+i+'"><span class="k">'+'ABCD'[i]+'</span><span><b>'+m[0]+'</b><br><small style="color:var(--mute)">'+m[1]+'</small></span></button>'}).join('');
+  function pv(t){return Math.max(5,Math.round(t/2/5)*5)}
+  function sent(){
+    var t=+thr.value,p=pv(t);$('#thrO').textContent=t+' %';
+    $('#sent').innerHTML=S.metric?('Si al menos <b>'+t+' %</b> de las 20 tiendas <b>vuelve a usar la solución por su cuenta</b> en la semana 4, <b>perseveramos</b>. Entre <b>'+p+' %</b> y <b>'+(t-1)+' %</b>, <b>pivotamos</b>. Por debajo de <b>'+p+' %</b>, <b>paramos</b>.'):'Elijan una métrica de comportamiento.'}
+  mh.addEventListener('click',function(e){
+    var b=e.target.closest('.opt');if(!b||gate.classList.contains('done'))return;var m=M[+b.dataset.i];
+    if(!mh._first){mh._first=1;scoreAdd(!!m[2])}
+    $$('.opt',mh).forEach(function(o){o.classList.toggle('sel',o===b)});
+    if(m[2]){S.metric=m[0];btn.disabled=false;fb(f,true,m[3])}else{S.metric=null;btn.disabled=true;fb(f,false,m[3])}
+    sent()});
+  thr.addEventListener('input',function(){sent();var t=+thr.value;if(S.metric){if(t<25)f.className='fb show bad',f.innerHTML='<strong>Cuidado. </strong>Un umbral tan bajo se cumple casi con cualquier resultado: no ayuda a decidir.';else if(t>70)f.className='fb show bad',f.innerHTML='<strong>Cuidado. </strong>Un umbral tan alto haría parar casi cualquier piloto de cuatro semanas.';else f.className='fb'}});
+  btn.addEventListener('click',function(){S.thr=+thr.value;thr.disabled=true;btn.disabled=true;$$('.opt',mh).forEach(function(o){o.disabled=true});fb(f,true,'Criterio declarado y sellado antes de ver los datos. Nadie podrá moverlo después.');markDone(gate)});
+  gate._skip=function(){$$('.opt',mh)[1].click();thr.value=40;sent();btn.click()};
+  sent();
+})();
+
+/* ================= CAPÍTULO 6 ================= */
+(function(){
+  var USO=[14,26,34,41],AHO=[20,41,55,62],svg=$('#pchart'),X=function(w){return 70+(w-1)*150},Y=function(v){return 240-v*2.1},run=$('#runP'),gate=$('#s6a'),f=$('#pFb'),done=false;
+  function rule(v){var t=S.thr,p=Math.max(5,Math.round(t/2/5)*5);return v>=t?'perseverar':(v>=p?'pivotar':'parar')}
+  window.__rule=rule;
+  function draw(k){
+    var h='';[0,25,50,75,100].forEach(function(v){h+='<line class="ax" x1="56" x2="540" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="48" y="'+(Y(v)+4)+'" text-anchor="end">'+v+' %</text>'});
+    [1,2,3,4].forEach(function(w){h+='<text x="'+X(w)+'" y="262" text-anchor="middle">Semana '+w+'</text>'});
+    h+='<line class="thr" x1="56" x2="540" y1="'+Y(S.thr)+'" y2="'+Y(S.thr)+'"/><text x="540" y="'+(Y(S.thr)-6)+'" text-anchor="end">Umbral para perseverar: '+S.thr+' %</text>';
+    function line(a,cls,name){var pts=[];for(var i=0;i<k;i++)pts.push(X(i+1)+','+Y(a[i]));if(k>1)h+='<polyline class="'+cls+'" points="'+pts.join(' ')+'"/>';for(i=0;i<k;i++)h+='<circle class="mk" cx="'+X(i+1)+'" cy="'+Y(a[i])+'" r="6"/>';if(k)h+='<text x="'+(X(k)+10)+'" y="'+(Y(a[k-1])+4)+'">'+a[k-1]+' %</text>'}
+    line(AHO,'la');line(USO,'lb');
+    h+='<text x="62" y="20" style="fill:#1B48C4">Azul: tiendas que repiten por su cuenta</text><text x="62" y="36" style="fill:#C42F1E">Rojo: reducción del tiempo de confirmación</text>';
+    svg.innerHTML=h}
+  $('#s6a').addEventListener('reveal',function(){
+    $('#pMet').innerHTML='Métrica declarada: <span style="background:var(--sun2);padding:0 4px">'+S.metric+'</span>. Umbral: <b>'+S.thr+' %</b>.';
+    if(!done)draw(0)});
+  function zones(v){
+    var t=S.thr,p=Math.max(5,Math.round(t/2/5)*5),r=rule(v),z=$('#zones');z.style.display='grid';
+    z.innerHTML=[['perseverar','Perseverar','desde '+t+' %'],['pivotar','Pivotar',p+' % a '+(t-1)+' %'],['parar','Parar','menos de '+p+' %']].map(function(q){return '<div class="zn'+(q[0]==='parar'?' lo':'')+'" style="'+(q[0]===r?'border-color:var(--ink);background:var(--sun2)':'')+'"><b>'+q[1]+'</b><span>'+q[2]+'</span></div>'}).join('')}
+  function play(instant){
+    run.disabled=true;var k=0;
+    (function step(){k++;draw(k);if(k<4){setTimeout(step,instant||reduce?0:750)}else{
+      done=true;zones(USO[3]);var r=rule(USO[3]);
+      fb(f,true,'Semana 4: <b>'+USO[3]+' %</b> de las tiendas repite por su cuenta y el tiempo de confirmación bajó <b>'+AHO[3]+' %</b>. Con el criterio que ustedes fijaron, el resultado cae en la zona de <b>'+r+'</b>.');
+      markDone(gate)}})();}
+  run.addEventListener('click',function(){play(false)});
+  gate._skip=function(){if(!done)play(true)};
+})();
+
+(function(){
+  var gate=$('#s6b'),dec=$('#dec'),f=$('#decFb');
+  var O=[['perseverar','Perseverar: escalar a más tiendas del Eje Cafetero'],['pivotar','Pivotar: ajustar la propuesta y repetir el piloto'],['parar','Parar: archivar y reasignar el presupuesto']];
+  dec.innerHTML=O.map(function(o,i){return '<button type="button" class="opt" data-k="'+o[0]+'"><span class="k">'+'ABC'[i]+'</span><span>'+o[1]+'</span></button>'}).join('');
+  $('#s6b').addEventListener('reveal',function(){
+    var t=S.thr,p=Math.max(5,Math.round(t/2/5)*5);
+    $('#decCrit').innerHTML='<p><b>Criterio que sellaron:</b> perseverar desde <b>'+t+' %</b>, pivotar entre <b>'+p+' %</b> y <b>'+(t-1)+' %</b>, parar por debajo de <b>'+p+' %</b>. <b>Resultado de la semana 4: 41 %.</b></p>'});
+  function ladder(d){
+    var L={
+     perseverar:[['120 tiendas','Eje Cafetero, primeros 3 meses. Freno: si el uso baja de '+S.thr+' %, se detiene.'],['400 tiendas','Un tercio de la ruta, meses 4 a 8. Freno: mermas y quejas por debajo del nivel actual.'],['1.180 clientes','Toda la base activa, con la cartera completa.']],
+     pivotar:[['2 semanas','Rediseñar con lo aprendido: qué hizo que no repitieran.'],['20 tiendas distintas','Nuevo piloto con el mismo criterio sellado.'],['Decidir otra vez','Solo entonces escalar, o parar.']],
+     parar:[['Documentar','Qué se aprendió y qué hipótesis cayó, para no repetirlo.'],['Reasignar','El presupuesto pasa a la siguiente idea de la cartera.'],['Reabrir si cambia','Un cambio de contexto puede justificar una nueva prueba.']]};
+    $('#ladder').innerHTML=L[d].map(function(s){return '<div class="step"><b>'+s[0]+'</b><span>'+s[1]+'</span></div>'}).join('');
+    $('#ladWrap').style.display='block';
+    $$('.step',$('#ladder')).forEach(function(s,i){setTimeout(function(){s.classList.add('on')},reduce?0:300+i*450)})}
+  dec.addEventListener('click',function(e){
+    var b=e.target.closest('.opt');if(!b||gate.classList.contains('done'))return;
+    var r=window.__rule(41);if(!dec._first){dec._first=1;scoreAdd(b.dataset.k===r)}
+    $$('.opt',dec).forEach(function(o){o.classList.toggle('sel',o===b)});
+    if(b.dataset.k===r){S.dec=r;fb(f,true,'Coincide con el criterio que fijaron antes de ver los datos. Esa es la ventaja de declararlo primero.');ladder(r);markDone(gate)}
+    else fb(f,false,'Su propio criterio dice <b>'+r+'</b> para un resultado de 41 %. Cambiar la decisión después de ver los datos es el sesgo que querían evitar.')});
+  gate._skip=function(){var r=window.__rule(41),b=$('.opt[data-k="'+r+'"]',dec);$$('.opt',dec).forEach(function(o){o.classList.toggle('sel',o===b)});S.dec=r;fb(f,true,'Según su criterio, la decisión es <b>'+r+'</b>.');ladder(r)};
+})();
+
+/* ================= CAPÍTULO 7 ================= */
+var MECH=[
+ {id:'m1',n:'Ranking individual de ventas como única mecánica',d:'Los tres primeros vendedores reciben premio cada mes.',A:1,C:0,X:4},
+ {id:'m2',n:'Puntos por cada piloto propuesto y documentado',d:'Cuenta aunque el piloto falle, si se registra lo aprendido.',A:4,C:2,X:0},
+ {id:'m3',n:'Equipos mixtos de ruta, bodega y datos',d:'Cada equipo toma un reto de la cartera.',A:2,C:4,X:0},
+ {id:'m4',n:'Bono solo al piloto exitoso',d:'Se paga únicamente si el resultado supera la meta.',A:1,C:1,X:3},
+ {id:'m5',n:'Demostración semanal de 10 minutos',d:'Qué probamos, qué aprendimos y qué sigue.',A:4,C:3,X:0},
+ {id:'m6',n:'Tablero visible de metas por equipo',d:'Avance colectivo del trimestre, sin comparar personas.',A:2,C:3,X:0},
+ {id:'m8',n:'Niveles de desafío: explorador, piloto, escalador',d:'Se sube de nivel al proponer, probar y escalar ideas.',A:3,C:2,X:0},
+ {id:'m7',n:'Descontar del bono de área los pilotos fallidos',d:'Para cuidar el presupuesto de innovación.',A:0,C:0,X:5}
+];
+(function(){
+  var host=$('#mechs'),side=$('#mSide'),gate=$('#s7a'),sel=[];
+  host.innerHTML=MECH.map(function(m){return '<button type="button" class="idea" data-i="'+m.id+'" aria-pressed="false"><b>'+m.n+'</b><p>'+m.d+'</p></button>'}).join('');
+  function ev(){
+    var s=MECH.filter(function(m){return sel.indexOf(m.id)>=0}),A=0,C=0,X=0;s.forEach(function(m){A+=m.A;C+=m.C;X+=m.X});
+    var chk=[['Exactamente 4 mecánicas',s.length===4],['Aprendizaje de 8 o más',A>=8],['Colaboración de 8 o más',C>=8],['Distorsión de 3 o menos (no premia lo equivocado)',X<=3]];
+    return {A:A,C:C,X:X,chk:chk,ok:chk.every(function(c){return c[1]}),n:s.length}}
+  function bar(l,v,max,neg){return '<div class="mbar'+(neg?' neg':'')+'"><span>'+l+'</span><div><i style="width:'+Math.min(100,v/max*100)+'%"></i></div><output>'+v+'</output></div>'}
+  function render(){
+    var e=ev();
+    $$('.idea',host).forEach(function(b){var on=sel.indexOf(b.dataset.i)>=0;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on)});
+    side.innerHTML='<p style="font-weight:700">Desafío de 90 días: '+sel.length+'/4</p>'+bar('Aprendizaje',e.A,16)+bar('Colaboración',e.C,16)+bar('Distorsión',e.X,12,1)+'<ul class="chk">'+e.chk.map(function(c){return '<li class="'+(c[1]?'ok':(sel.length?'no':''))+'">'+c[0]+'</li>'}).join('')+'</ul><button class="btn" id="mOk" type="button"'+(e.ok?'':' disabled')+'>Lanzar el desafío</button>'}
+  host.addEventListener('click',function(e){
+    var b=e.target.closest('.idea');if(!b||gate.classList.contains('done'))return;var id=b.dataset.i,k=sel.indexOf(id);
+    if(k>=0)sel.splice(k,1);else{if(sel.length>=4){toast('Solo cuatro mecánicas: elegir también es diseñar.');return}sel.push(id)}
+    render()});
+  side.addEventListener('click',function(e){
+    if(!e.target.closest('#mOk')||gate.classList.contains('done'))return;var v=ev();if(!v.ok)return;
+    S.mechs=sel.slice();if(!gate._f){gate._f=1;scoreAdd(true)}$$('.idea',host).forEach(function(b){b.disabled=true});side.insertAdjacentHTML('beforeend','<div class="fb show ok" style="margin-top:10px"><strong>Desafío lanzado. </strong>Premia aprender y colaborar, no solo ganar.</div>');markDone(gate)});
+  gate._skip=function(){if(!S.mechs){sel=['m2','m3','m5','m6'];S.mechs=sel.slice();render();$$('.idea',host).forEach(function(b){b.disabled=true})}};
+  render();
+})();
+
+/* ================= CAPÍTULO 8 ================= */
+(function(){
+  var VL={copiar:'Copiar el marketplace de CampoDirecto en 90 días',recortar:'Recortar costos y personal para proteger el margen',cartera:'Un portafolio de pilotos creativos con aliados',esperar:'Esperar unos meses a ver qué hace CampoDirecto'};
+  function data(){
+    var port=S.port||['i1','i2','i6','i7','i8'],e=evalPort(port),r=window.__rule?window.__rule(41):'perseverar';
+    var gaps={};(S.links||[]).forEach(function(k){gaps[k.split('|')[1]]=1});
+    var mech=(S.mechs||['m2','m3','m5','m6']).map(function(i){return MECH.filter(function(m){return m.id===i})[0].n.toLowerCase()});
+    var p=Math.max(5,Math.round(S.thr/2/5)*5);
+    return {
+      reto:S.reto||'¿Cómo podríamos darle a una tienda certeza sobre su pedido y su crédito, sin trámites presenciales y sin sumar costo a la ruta?',
+      ev:'El 41 % de los pedidos ya llega por WhatsApp, 210 de las 270 tiendas perdidas compran hoy a CampoDirecto y la app de 2024 la usa el 9 %.',
+      port:e.s.map(function(x){return x.n}),pt:'Inversión de COP '+N(e.cost)+' M ('+Math.round(e.cost/BUDGET*100)+' % del presupuesto) y retorno ponderado de '+e.avg.toFixed(1).replace('.',',')+' meses.',e:e,
+      ali:'Universidad, Gobernación, App de crédito, Cooperativas y equipo de ruta, conectados a '+Object.keys(gaps).length+' de las 6 brechas del caso.',
+      proto:'Versión manual con 20 tiendas durante cuatro semanas, sobre la idea ancla: '+(S.ancla?S.ancla.n.toLowerCase():'la idea elegida')+'.',
+      crit:'Mide las tiendas que vuelven a usar la solución por su cuenta. Perseverar desde '+S.thr+' %, pivotar entre '+p+' % y '+(S.thr-1)+' %, parar por debajo de '+p+' %.',
+      res:'Semana 4: 41 % de uso repetido. Decisión según el criterio: '+r+', escalando por peldaños con freno.',
+      desc:'Copiar el marketplace (COP 900 M, retorno a 40 meses) y reducir 60 cargos (rompe la regla de no despidos).',
+      des:'Desafío de 90 días con cuatro mecánicas: '+mech.join(', ')+'.'}
+  }
+  var gate=$('#s8a');
+  gate.addEventListener('reveal',function(){
+    var d=data();
+    $('#card').innerHTML=
+     '<div class="cx wide"><h4>Reto</h4>'+d.reto+'</div>'+
+     '<div class="cx"><h4>Evidencia</h4>'+d.ev+'</div>'+
+     '<div class="cx"><h4>Cartera</h4><ul>'+d.port.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'+d.pt+'</div>'+
+     '<div class="cx"><h4>Aliados</h4>'+d.ali+'</div>'+
+     '<div class="cx"><h4>Prototipo</h4>'+d.proto+'</div>'+
+     '<div class="cx"><h4>Criterio sellado</h4>'+d.crit+'</div>'+
+     '<div class="cx"><h4>Resultado y decisión</h4>'+d.res+'</div>'+
+     '<div class="cx"><h4>Descartado, con argumentos</h4>'+d.desc+'</div>'+
+     '<div class="cx"><h4>Que se sostenga</h4>'+d.des+'</div>';
+    var v=S.vote0||'cartera',e=d.e;
+    var tail={copiar:'Copiar costaría COP 900 M (75 % del presupuesto) y devolvería la inversión a 40 meses, fuera de los 24 de la junta.',recortar:'Recortar personal rompe la regla de la junta y no atiende lo que piden los tenderos.',cartera:'Su intuición inicial se sostuvo, pero ahora con costos, aliados y un criterio de decisión sellado.',esperar:'Esperar tiene costo: CampoDirecto llega al Eje Cafetero en seis meses.'}[v];
+    $('#revote').innerHTML='<p><b>Al inicio votaron:</b> '+VL[v]+'. <b>Hoy proponen</b> una cartera de '+e.s.length+' ideas por COP '+N(e.cost)+' M. '+tail+' <b>¿Cambió su voto?</b></p>'});
+  $('#copyCard').addEventListener('click',function(){
+    var d=data(),t='TARJETA DE SOLUCIÓN, AGROANDES\n\nReto: '+d.reto+'\nEvidencia: '+d.ev+'\nCartera: '+d.port.join('; ')+'. '+d.pt+'\nAliados: '+d.ali+'\nPrototipo: '+d.proto+'\nCriterio sellado: '+d.crit+'\nResultado y decisión: '+d.res+'\nDescartado: '+d.desc+'\nQue se sostenga: '+d.des;
+    function ok(){toast('Tarjeta copiada. Péguenla en su borrador del ítem 3.')}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){fallback()})}else fallback();
+    function fallback(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(x){toast('No se pudo copiar automáticamente.')}a.remove()}});
+  $('#s8b').addEventListener('reveal',function(){
+    $('#fScore').textContent=S.sc.ok+'/'+S.sc.total;
+    var r=S.sc.total?S.sc.ok/S.sc.total:0;$('#fRank').textContent=r>=.8?'Sala de guerra lista para la junta':(r>=.5?'Buena base: repasen los conceptos pendientes':'Vuelvan al glosario antes de la junta');
+    $('#fConc').textContent=Object.keys(S.unlocked).length+'/'+CKEYS.length;
+    $('#fTime').textContent=mmss(S.t);$('#fPace').textContent=S.t<=3600?'dentro de los 60 minutos':'excedió los 60 minutos'});
+})();
+
+/* ---------- arranque ---------- */
+renderConc();updScore();go(0);
+addEventListener('load',fitSoon);
+})();
+</script></body></html>
